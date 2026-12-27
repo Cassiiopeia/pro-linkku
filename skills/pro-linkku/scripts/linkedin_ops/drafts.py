@@ -34,6 +34,8 @@ def confirm_code(draft: dict) -> str:
     content = {key: draft[key] for key in ("id", "action", "values", "url", "image_hash")}
     if draft.get("image_hashes"):
         content["image_hashes"] = draft["image_hashes"]  # 그림마다의 내용과 순서
+    if draft.get("document_hash"):
+        content["document_hash"] = draft["document_hash"]
     if draft.get("audience"):
         content["audience"] = draft["audience"]  # 고르지 않아 화면에서 읽은 공개 범위
     return code_of(content)
@@ -93,6 +95,19 @@ def _stored_video(source: Path, draft: dict) -> None:
     draft.update(image=str(copy), image_hash=_file_hash(copy), image_name=source.name, first_frame=str(frame))
 
 
+def _stored_document(source: Path, spec: dict, draft: dict) -> None:
+    """문서 사본: 승인한 파일 그대로 올림"""
+    if source.suffix.lower() not in spec["suffixes"]:
+        raise DraftError(f"document must be one of {', '.join(spec['suffixes'])}")
+    if source.stat().st_size > spec["max_bytes"]:
+        raise DraftError(f"document is larger than {spec['max_bytes'] // 1024 // 1024} MB")
+    folder = _folder() / f"{draft['id']}-document"
+    folder.mkdir(exist_ok=True)
+    copy = folder / source.name  # 파일 이름이 글에 보일 수 있어 그대로 둠
+    shutil.copyfile(source, copy)
+    draft.update(document=str(copy), document_hash=_file_hash(copy))
+
+
 def _sent_schedules_path() -> Path:
     return paths.work_dir() / "scheduled.json"
 
@@ -135,14 +150,18 @@ def build(action: str, raw: dict) -> dict:
     draft = {"id": secrets.token_hex(4), "action": action, "values": {}, "image_hash": None, "image": None,
              "status": "prepared", "created": time.time()}
     url = recipe["url"]
-    image_source, video_source, several = None, None, []
-    if len({"image", "images", "video"} & set(raw)) > 1:
-        raise DraftError("give one of image, images or video")
+    image_source, video_source, document_source, several = None, None, None, []
+    if len({"image", "images", "video", "document"} & set(raw)) > 1:
+        raise DraftError("give one of image, images, video or document")
+    if ("document" in raw) != ("document_title" in raw):
+        raise DraftError("document and document_title go together")
     for name, value in raw.items():
         spec = params[name]
         kind = spec.get("type", "text")
         if kind == "file":
             image_source = _picture(name, value)
+        elif kind == "document":
+            document_source = _picture(name, value)
         elif kind == "video":
             video_source = _picture(name, value)
         elif kind == "files":
@@ -169,6 +188,8 @@ def build(action: str, raw: dict) -> dict:
         draft["picture_notes"] = [notes]
         draft["image"], draft["image_hash"] = str(copy), _file_hash(copy)
         draft["image_name"] = image_source.name
+    if document_source:
+        _stored_document(document_source, params["document"], draft)
     if video_source:
         _stored_video(video_source, draft)
     if several:
@@ -199,6 +220,9 @@ def preview(draft: dict) -> str:
         read = draft.get("audience", {}).get(name)
         lines.append(f"{name}: " + (f"{read} (not chosen: left as LinkedIn has it)" if read
                                     else "not chosen, left as LinkedIn has it (`fill` reads it)"))
+    if draft.get("document"):
+        file = Path(draft["document"])
+        lines.append(f"document: {file.name} ({file.stat().st_size // 1024} KB)")
     for name, value in values.items():
         kept_note = " (LinkedIn keeps this for the next post too)" if name in audience_names else ""
         lines.append(f"{name}:\n{value}" if "\n" in value else f"{name}: {value}{kept_note}")
@@ -229,6 +253,9 @@ def load(draft_id: str) -> dict:
     files = list(zip(draft.get("images") or [], draft.get("image_hashes") or [])) or ([(draft["image"], draft["image_hash"])] if draft.get("image") else [])
     if any(not Path(file).is_file() or _file_hash(Path(file)) != digest for file, digest in files):
         raise DraftError("the stored image changed; run prepare again")
+    document = draft.get("document")
+    if document and (not Path(document).is_file() or _file_hash(Path(document)) != draft["document_hash"]):
+        raise DraftError("the stored document changed; run prepare again")
     return draft
 
 
@@ -236,6 +263,8 @@ def discard(draft_id: str) -> None:
     draft = load(draft_id)
     for file in draft.get("images") or ([draft["image"]] if draft.get("image") else []):
         Path(file).unlink(missing_ok=True)
+    if draft.get("document"):
+        shutil.rmtree(Path(draft["document"]).parent, ignore_errors=True)
     if draft.get("first_frame"):
         Path(draft["first_frame"]).unlink(missing_ok=True)
     (_folder() / f"{draft_id}.json").unlink(missing_ok=True)
@@ -244,7 +273,11 @@ def discard(draft_id: str) -> None:
 def prune(now: float | None = None) -> None:
     now = time.time() if now is None else now
     for path in _folder().iterdir():
-        if now - path.stat().st_mtime > KEEP_DAYS * 86400:
+        if now - path.stat().st_mtime <= KEEP_DAYS * 86400:
+            continue
+        if path.is_dir():  # 문서 사본 폴더
+            shutil.rmtree(path, ignore_errors=True)
+        else:
             path.unlink(missing_ok=True)
 
 

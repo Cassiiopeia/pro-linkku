@@ -36,6 +36,7 @@ def _engine_plan(draft: dict, mode: str) -> dict:
             "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
             "images": draft.get("images"), "image_hashes": draft.get("image_hashes"), "video": draft.get("video"),
+            "document": draft.get("document"), "document_hash": draft.get("document_hash"),
             "screenshot": str(shot), "mask_words": _mask_words(), "stamp": f"{draft['id']}:{drafts.confirm_code({**draft, 'audience': None})}",  # fill 뒤에 읽은 값은 표시에서 뺌
             "filled_path": draft.get("filled_path", ""), "known": draft.get("known", {}),
             "expected_account": store.settings()["expected_account"] if mode == "fill" else None}

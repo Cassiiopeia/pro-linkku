@@ -94,6 +94,8 @@ def check_entry(entry: dict) -> tuple[str | None, dict]:
         return f"{entry['action']}: no recipe yet for this entry; supported: {', '.join(ENTRY_KINDS)}", {}
     if is_unlearned(entry):
         return f"{entry['action']}: labels not learned on the real site yet (learning run first)", {}
+    if "document" in entry["values"]:  # 목록 승인 코드가 문서 내용을 담지 않음
+        return f"{entry['action']}: a document post goes through prepare, not the list", {}
     try:
         draft = drafts.build(entry["action"], entry["values"])
         drafts.discard(draft["id"])

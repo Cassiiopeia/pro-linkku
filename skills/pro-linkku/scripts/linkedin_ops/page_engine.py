@@ -213,7 +213,7 @@ def set_schedule(page, step: dict, plan: dict) -> None:
 def run_step(page, step: dict, plan: dict, state: dict) -> None:
     values, action, param = plan["values"], step["do"], step.get("param")
     needed = step.get("if_param")
-    if needed and not (plan.get("image") if needed == "image" else needed in values):
+    if needed and not (plan.get(needed) if needed in ("image", "document") else needed in values):
         return
     if param and param not in values:
         return
@@ -228,6 +228,9 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
         return
     if step.get("when_no_editor"):
         show_editor(page, step)
+        return
+    if action == "document":
+        attach_document(page, step, plan)
         return
     if action == "schedule":
         set_schedule(page, step, plan)
@@ -380,6 +383,8 @@ def mismatches(page, plan: dict) -> list[str]:
             wrong.append(name)
     if plan.get("image") and page.evaluate("(a) => document.body.getAttribute(a)", UPLOAD_ATTRIBUTE) != plan["image_hash"]:
         wrong.append("image")
+    if plan.get("document") and not document_shown(page, plan):
+        wrong.append("document")
     return wrong
 
 

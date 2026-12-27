@@ -119,6 +119,8 @@ def refusal_for(draft: dict) -> dict | None:
     if action == "post":
         if values.get("visibility") != "connections" or values.get("comments") != "connections":
             return _fail("realtest_refused", "a test post is connections only (visibility and comments)")
+        if draft.get("document"):
+            return _fail("realtest_refused", "a test post carries no document")
         approved = state.get("approved", {})
         is_approved_text = _hash(values["text"]) in approved.get("texts", [])
         if draft.get("image") and draft.get("image_hash") not in approved.get("images", []):
