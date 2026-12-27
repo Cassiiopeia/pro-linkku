@@ -1,6 +1,6 @@
 {
-  "post_visibility": "connections",
-  "post_comments": "connections",
+  "post_visibility": "keep",
+  "post_comments": "keep",
   "_doc": "No need to copy this file: `pro-linkku config set --key K --value V` and `writing set` write the settings. Every key and its default:",
   "signin_method": "manual",
   "credential": "",
