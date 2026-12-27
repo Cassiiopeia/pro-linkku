@@ -7,11 +7,13 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, form_session, history, paths, realtest, recipes, set_plan, start, store, text_entry
+from linkedin_ops import browser, form_session, history, input_text, paths, realtest, recipes, set_plan, start, store, text_entry, view_commands
 from linkedin_ops.profile_apply_approved import TEXT_SECTIONS
 
 VALUE_NAMES = {"link": "url", "picture": "image", "issuing_organization": "organization"}  # 다른 명령의 이름 > 계획의 이름
 DONE = ("saved", "already_there")
+# 답에서 화면 글이 든 칸 (남이 쓴 글일 수 있어 데이터로 표시)
+PAGE_TEXT_KEYS = ("shown_value", "labels", "boxes", "buttons", "complaints")
 WAIT_STEP_SECONDS = 5
 # 양식 도구가 아니라 글 한 칸을 바꾸는 섹션 (값 이름 = 섹션 이름)
 TEXTS = {name: {"title": name.capitalize(), "main_role": name, "roles": {name: ""}} for name in TEXT_SECTIONS}
@@ -342,6 +344,20 @@ def undo() -> dict:
     return plan_rows(rows)
 
 
+def _marked_answer(result: dict) -> dict:
+    """Page text in the answer (top level, `not_done` rows, `order_shown`) is marked as data"""
+    def mark(part: dict, keys: tuple = PAGE_TEXT_KEYS) -> dict:
+        marked = view_commands.mark_untrusted(part, keys, view_commands.FORM_PLAIN_KEYS)
+        return {key: value for key, value in marked.items() if key != "untrusted"}
+
+    shown = mark(result)
+    if shown.get("not_done"):
+        shown["not_done"] = [mark(row) for row in shown["not_done"]]
+    if shown.get("order_shown"):
+        shown["order_shown"] = [mark(row, ("shown",)) for row in shown["order_shown"]]
+    return shown if shown == result else {**shown, "untrusted": view_commands.UNTRUSTED_NOTE}
+
+
 def command(args) -> dict:
     """profile set --plan FILE | --confirm CODE | --resume [--names JSON] [--retry N] | --undo"""
     if args.undo:
@@ -350,4 +366,6 @@ def command(args) -> dict:
         return plan(args.plan)
     if not args.confirm and not args.resume:
         return {"ok": False, "code": "bad_args", "error": "profile set needs --plan FILE, --confirm CODE or --resume", "next": "profile set --plan FILE"}
-    return run(args.confirm, args.resume, json.loads(args.names) if args.names else {}, args.retry)
+    # 답에서 복사해 온 표시는 이름에서 뺌
+    names = json.loads(input_text.unmarked(args.names)) if args.names else {}
+    return _marked_answer(run(args.confirm, args.resume, names, args.retry))
