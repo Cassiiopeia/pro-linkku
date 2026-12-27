@@ -69,7 +69,7 @@ def render(language: str) -> str:
     texts["lang"] = language
     texts["agent_installs"] = agent_installs(texts)
     texts.update(page_url=PAGE_URLS[language], locale=LOCALES[language], language_links=language_links(),
-                 share_image=f"{SITE_URL}img/linkku-before-after.{language}.jpg")
+                 share_image=f"{SITE_URL}img/share.{language}.png")  # site/render_share.py가 그림
     texts["structured_data"] = structured_data(language, texts)
     used = {"agent", "copy_install"}
 
