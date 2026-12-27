@@ -11,7 +11,7 @@ from linkedin_ops import banner, brag, brag_card, store
 PREVIEW_WIDTH = 760
 DEFAULT_PERSON_NAME = "(내 이름)"
 # 공개 범위·댓글 설정값 > 화면 표시
-AUDIENCE_LABELS_KO = {"anyone": "누구나", "connections": "1촌", "off": "끔"}
+AUDIENCE_LABELS_KO = {"anyone": "누구나", "connections": "1촌", "off": "끔", "keep": "LinkedIn에 설정된 값 그대로"}
 # 도구에 삭제 동작이 없는 항목 (사용자가 직접 지움)
 SECTIONS_WITHOUT_DELETE = {"featured"}
 

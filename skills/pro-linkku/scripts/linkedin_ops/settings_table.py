@@ -50,6 +50,7 @@ def _other_writing_account(after: str, now: dict) -> str | None:
     return f"글을 쓰는 계정 {now['expected_account']} > {after or '없음'}"
 
 
+KEEP_AUDIENCE = "keep"  # 고르지 않음: LinkedIn 글 창의 값을 건드리지 않고 읽기만
 AUDIENCES = ("anyone", "connections")
 TABLE = {setting.name: setting for setting in (
     Setting("browser_profile", "default",
@@ -59,12 +60,12 @@ TABLE = {setting.name: setting for setting in (
             loosening=_automatic_signin),
     Setting("credential", "", None, loosening=_other_stored_sign_in),
     Setting("github_credential", "", None),
-    Setting("post_visibility", "connections",
+    Setting("post_visibility", KEEP_AUDIENCE,
             Words(60, "앞으로 글은 모두에게 보이게 해", "Make my posts public from now on", ko_title="글을 1촌만 볼지 모두 볼지", en_title="Who sees your posts"),
-            choices=AUDIENCES),
-    Setting("post_comments", "connections",
+            choices=(KEEP_AUDIENCE, *AUDIENCES)),
+    Setting("post_comments", KEEP_AUDIENCE,
             Words(70, "댓글은 1촌만 달게 해", "Only connections can comment", ko_title="댓글을 누가 달 수 있는지", en_title="Who can comment"),
-            choices=(*AUDIENCES, "off")),
+            choices=(KEEP_AUDIENCE, *AUDIENCES, "off")),
     Setting("expected_account", "",
             Words(110, "이 계정에서만 작업해", "Work only on this account", ko_title="쓰는 계정", en_title="Which account"),
             loosening=_other_writing_account),  # address name writes go to (/in/<name>/)

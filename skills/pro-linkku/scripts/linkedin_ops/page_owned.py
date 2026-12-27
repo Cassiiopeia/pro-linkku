@@ -84,6 +84,14 @@ def choose(page, step: dict, values: dict) -> None:
                          step=step["id"])
 
 
+def audience_of(page, step: dict) -> str | None:
+    """Which value of this choice the composer shows now (by its button label), or None"""
+    for value, labels in step["chosen"].items():
+        if buttons_named(scope_of(page), labels):
+            return value
+    return None
+
+
 def pick_audience_option(page, step: dict, wanted: str) -> None:
     opener, _ = find_one(page, {"id": step["id"], "role": "button", "names": step["openers"]})
     opener.click()

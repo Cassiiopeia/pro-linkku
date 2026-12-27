@@ -7,5 +7,8 @@ starts with `pro-linkku test `, visibility and comments `connections` → `post-
 difference answers `baseline_differs`: stop, do not repair by guessing. Run `start` and `finish` once without a post
 first: it must answer `identical` before anything is posted. If the new post's id could not be read, `realtest find`
 reads it again; nothing is deleted by guess. Deleting the test's own post is always allowed, without the pacing wait.
+Any run on the real account that selects a visibility or comment value, outside the test mode too: note what the
+composer shows first and put it back afterwards, because LinkedIn remembers it even when nothing is published. Leave
+them unchosen (`keep`) when the test is not about them.
 `realtest status` shows where the test stands. Profile actions and images are refused while it runs. A composer that
 holds an unsent draft is left as it is (`leftover_text`).

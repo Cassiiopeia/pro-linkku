@@ -10,6 +10,7 @@ from pathlib import Path
 
 from linkedin_ops import picture_file, post_edit, recipes, store, video_file
 from linkedin_ops.confirm_code import code_of
+from linkedin_ops.settings_table import KEEP_AUDIENCE
 
 KEEP_DAYS = 30
 
@@ -33,6 +34,8 @@ def confirm_code(draft: dict) -> str:
     content = {key: draft[key] for key in ("id", "action", "values", "url", "image_hash")}
     if draft.get("image_hashes"):
         content["image_hashes"] = draft["image_hashes"]  # 그림마다의 내용과 순서
+    if draft.get("audience"):
+        content["audience"] = draft["audience"]  # 고르지 않아 화면에서 읽은 공개 범위
     return code_of(content)
 
 
@@ -96,6 +99,8 @@ def build(action: str, raw: dict) -> dict:
         raise DraftError(f"unknown field(s) {', '.join(unknown)}; fields: {', '.join(params)}")
     settings = store.settings()
     raw = {**{name: settings[spec["default_setting"]] for name, spec in params.items() if spec.get("default_setting")}, **raw}
+    # keep > 값을 넣지 않음 (fill 이 지금 값을 읽어 옴)
+    raw = {name: value for name, value in raw.items() if not (params[name].get("default_setting") and value == KEEP_AUDIENCE)}
     missing = [name for name, spec in params.items() if spec.get("is_required") and name not in raw]
     if missing:
         raise DraftError(f"missing field(s): {', '.join(missing)}")
@@ -129,7 +134,7 @@ def build(action: str, raw: dict) -> dict:
     draft["url"] = url
     for name, by_value in recipe.get("limits", {}).items():
         for other, allowed in by_value.get(draft["values"].get(name), {}).items():
-            if draft["values"].get(other) not in allowed:
+            if other in draft["values"] and draft["values"][other] not in allowed:
                 note = recipe.get("limit_notes", {}).get(name)
                 raise DraftError(f"with {name} = {draft['values'][name]}, {other} must be one of {', '.join(allowed)}"
                                  + (f" ({note})" if note else ""))
@@ -158,8 +163,14 @@ def preview(draft: dict) -> str:
     if draft["action"] == "post-edit":
         lines.append("changes:\n" + post_edit.changes(values["before"], values["text"]))
         values = {"activity": values["activity"]}
+    audience_names = [name for name, spec in recipes.load(draft["action"])["params"].items() if spec.get("default_setting")]
+    for name in (name for name in audience_names if name not in values):
+        read = draft.get("audience", {}).get(name)
+        lines.append(f"{name}: " + (f"{read} (not chosen: left as LinkedIn has it)" if read
+                                    else "not chosen, left as LinkedIn has it (`fill` reads it)"))
     for name, value in values.items():
-        lines.append(f"{name}:\n{value}" if "\n" in value else f"{name}: {value}")
+        kept_note = " (LinkedIn keeps this for the next post too)" if name in audience_names else ""
+        lines.append(f"{name}:\n{value}" if "\n" in value else f"{name}: {value}{kept_note}")
     if draft.get("images"):
         lines += [f"picture {number}: {name} ({Path(file).stat().st_size // 1024} KB)"
                   for number, (name, file) in enumerate(zip(draft["image_names"], draft["images"]), 1)]
