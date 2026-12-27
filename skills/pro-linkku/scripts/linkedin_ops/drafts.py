@@ -8,7 +8,7 @@ import shutil
 import time
 from pathlib import Path
 
-from linkedin_ops import picture_file, post_edit, recipes, store, video_file
+from linkedin_ops import picture_file, post_edit, recipes, schedule_time, store, video_file
 from linkedin_ops.confirm_code import code_of
 
 KEEP_DAYS = 30
@@ -56,6 +56,8 @@ def _check_value(name: str, spec: dict, value):
         raise DraftError(f"{name} must be 1-12")
     if kind == "year" and not (value.isdigit() and 1900 <= int(value) <= 2100):
         raise DraftError(f"{name} must be a four-digit year")
+    if kind == "schedule" and (problem := schedule_time.problem(value)):
+        raise DraftError(problem)
     if kind == "text" and not spec.get("is_multiline") and "\n" in value:
         raise DraftError(f"{name} must be one line")
     if spec.get("max") and len(value) > spec["max"]:
@@ -158,6 +160,8 @@ def preview(draft: dict) -> str:
     if draft["action"] == "post-edit":
         lines.append("changes:\n" + post_edit.changes(values["before"], values["text"]))
         values = {"activity": values["activity"]}
+    if "schedule" in values:
+        lines.append("publishing: not now; LinkedIn publishes it at the time under `schedule` (this computer's time)")
     for name, value in values.items():
         lines.append(f"{name}:\n{value}" if "\n" in value else f"{name}: {value}")
     if draft.get("images"):

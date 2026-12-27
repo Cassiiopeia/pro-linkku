@@ -8,6 +8,7 @@
 | Look anything up (feed, profiles, companies, search, messages) | `view <target>`; see `viewing.md` |
 | Own account | `read posts` · `read post-stats [--url <post>]` (latest post without it) · `read viewers` · `read notifications [--limit 20]` |
 | Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off; a connections-only post takes connections only); defaults from `config set --key post_visibility` / `post_comments` (both `connections`) |
+| Publish a post later | `post` field `schedule`: `"YYYY-MM-DD HH:MM"`, this computer's time, 10 minutes to 90 days ahead. `submit` presses Schedule once and answers `result_unknown` (the list of scheduled posts is not read): ask the user to look at it on LinkedIn. Changing or cancelling one is done there |
 | Change the text of a post that is out | `post-edit` {activity, `replace`: [{old, new}]} or {activity, text}; the preview shows only the changed paragraphs; pictures stay (LinkedIn does not let them be changed) |
 | Delete your own | `post-delete` {activity, quote} (ids from `read posts`) · `comment-delete` {url, author, quote} |
 | What was confirmed on the real site, section by section | `actions` (`sections`: command and date, or `not proven`; the source is `linkedin_ops/proof.json`) |
@@ -69,7 +70,8 @@ Deletion cannot be undone: show the preview, and get a yes for that exact post o
 
 A text post to connections and its deletion were run once on the real site (2026-12-15, English interface), an image
 post on 2026-12-22 (#42), a comment on an own post and its deletion on 2026-12-24, a 5-second video post and its deletion on 2026-12-24. Not yet run (reply does not open, #305): reply, the profile actions, the media window after upload, large videos, document
-attachments, and the Korean interface. Who reacted to a post is not read yet.
+attachments, and the Korean interface. A scheduled post was filled up to the Schedule button on 2026-12-27 and not pressed; the
+schedule window is read by its English labels only. Who reacted to a post is not read yet.
 Treat the first real use of an action as a trial.
 
 ## Comments and replies

@@ -14,10 +14,12 @@ import time
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
-from linkedin_ops import security_check
+from linkedin_ops import schedule_time, security_check
 
 EDITOR_OPEN_SETTLE_MILLISECONDS = 1500  # 숨은 댓글 칸을 연 뒤
 CLICK_SETTLE_MILLISECONDS = 500  # 누른 뒤 화면이 바뀌는 시간
+SCHEDULE_LINE_SECONDS = 10  # Confirm 뒤 예약 시각 줄이 뜨기까지
+DIALOG_BLANK_PIXELS = 8  # 창 왼쪽 위 모서리: 누를 것이 없는 자리
 SWITCH_FIND_WAIT_SECONDS = 2  # 켜고 끄는 단추를 찾는 상한
 SWITCH_TOGGLE_SETTLE_MILLISECONDS = 400  # 단추를 바꾼 뒤
 EDITOR_ANCESTOR_DEPTH = 8  # 편집기 둘레를 찾아 올라가는 단계 수
@@ -157,6 +159,42 @@ def show_editor(page, step: dict) -> None:
             return
 
 
+def schedule_line(page, plan: dict) -> bool:
+    """Does the composer say it will publish at the approved time"""
+    step = next(s for s in plan["steps"] if s["do"] == "schedule")
+    wanted = f"{step['shown_before']} {schedule_time.shown_text(plan['values']['schedule'])}"
+    dialogs = visible(page.locator(DIALOG_SELECTOR))
+    return bool(dialogs) and wanted in " ".join(dialogs[-1].inner_text().split())
+
+
+def set_schedule(page, step: dict, plan: dict) -> None:
+    """Date and time into LinkedIn's schedule window, Confirm (sets the time only, sends nothing), then read it back"""
+    value = plan["values"]["schedule"]
+    window = scope_of(page)
+    for key, text in (("date_names", schedule_time.date_text(value)), ("time_names", schedule_time.time_text(value))):
+        boxes = [box for name in step[key] for box in visible(window.get_by_label(names_pattern(name)))]
+        if len(boxes) != 1:
+            raise StepFailed("not_found", f"the {key.split('_')[0]} box of the schedule window was not found", step=step["id"],
+                             candidates=page.evaluate(CANDIDATES_SCRIPT))
+        boxes[0].fill(text)
+        # 고르는 목록이 Confirm 을 가림 > 창의 빈 모서리를 눌러 닫기 (Escape 는 글 창까지 닫으려 해 임시저장을 물음)
+        window.click(position={"x": DIALOG_BLANK_PIXELS, "y": DIALOG_BLANK_PIXELS})
+        page.wait_for_timeout(CLICK_SETTLE_MILLISECONDS)
+    confirm, _ = find_one(page, {"id": step["id"], "role": "button", "names": step["confirm_names"]})
+    confirm.click()
+    deadline = time.time() + SCHEDULE_LINE_SECONDS
+    while not schedule_line(page, plan) and time.time() < deadline:  # 글 창이 다시 그려질 때까지
+        page.wait_for_timeout(CLICK_SETTLE_MILLISECONDS)
+    if not schedule_line(page, plan):
+        said = page_messages(page)
+        raise StepFailed("values_differ", "the composer does not show the approved time; nothing was sent"
+                         + (f"; LinkedIn says: {said}" if said else ""), fields=["schedule"])
+    # 글 창이 새로 그려져 본문 칸의 표시가 사라짐 > 다시 찾아 표시 (값 비교는 mismatches 가 함)
+    editor = next(s for s in plan["steps"] if s["do"] == "fill_editor")
+    box, _ = find_one(page, editor)
+    mark(box, editor["param"])
+
+
 def run_step(page, step: dict, plan: dict, state: dict) -> None:
     values, action, param = plan["values"], step["do"], step.get("param")
     needed = step.get("if_param")
@@ -175,6 +213,9 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
         return
     if step.get("when_no_editor"):
         show_editor(page, step)
+        return
+    if action == "schedule":
+        set_schedule(page, step, plan)
         return
     if action == "upload":
         upload(page, step, plan)
@@ -301,7 +342,9 @@ def mismatches(page, plan: dict) -> list[str]:
     """Fields whose box is gone or holds something other than the approved value"""
     wrong = choice_mismatches(page, plan)
     chosen = {step["param"] for step in plan["steps"] if step["do"] == "choose"}
-    for name in [field for field in kept_fields(plan) if field not in chosen]:
+    if "schedule" in plan["values"] and not schedule_line(page, plan):
+        wrong.append("schedule")
+    for name in [field for field in kept_fields(plan) if field not in chosen and field != "schedule"]:
         marked = page.locator(f"[{FIELD_ATTRIBUTE}='{name}']")
         if not marked.count() or normalize(read_value(marked.first)) != normalize(plan["values"][name]):
             wrong.append(name)

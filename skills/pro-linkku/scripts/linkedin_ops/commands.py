@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from linkedin_ops.input_text import read_input
-from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, photo_sheet, post_check, post_edit, proof, realtest, recipes, settings_table, signin_choice, store, view_commands
+from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, photo_sheet, post_check, post_edit, proof, realtest, recipes, schedule_time, settings_table, signin_choice, store, view_commands
 
 PROBE_RUN_TIMEOUT_SECONDS = 300  # 화면 점검 한 번의 상한
 
@@ -26,8 +26,12 @@ def _engine_plan(draft: dict, mode: str) -> dict:
     editor = next((s["param"] for s in recipe["steps"] if s["do"] == "fill_editor"), None)
     shot = paths.shots_dir() / f"{draft['id']}-{mode}.png"
     shot.parent.mkdir(parents=True, exist_ok=True)
-    return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": recipe["final"],
-            "success": recipe["success"], "link_card": recipe.get("link_card"), "approved_card": draft.get("link_card"), "approved_card_text": draft.get("link_card_text"),
+    final, success = recipe["final"], recipe["success"]
+    if "schedule" in draft["values"]:  # 예약: 마지막 단추는 게시가 아니라 예약, 결과는 읽지 않음
+        step = next(s for s in recipe["steps"] if s["do"] == "schedule")
+        final, success = {**final, "names": step["final_names"]}, {"kind": "manual"}
+    return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": final,
+            "success": success, "link_card": recipe.get("link_card"), "approved_card": draft.get("link_card"), "approved_card_text": draft.get("link_card_text"),
             "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
             "images": draft.get("images"), "image_hashes": draft.get("image_hashes"), "video": draft.get("video"),
@@ -363,6 +367,8 @@ def submit_command(args) -> dict:
     if draft["status"] != "filled":
         return {"ok": False, "code": "not_ready", "error": f"the draft is {draft['status']}",
                 "next": "fill it first" if draft["status"] == "prepared" else "check the site; prepare a new draft"}
+    if "schedule" in draft["values"] and (problem := schedule_time.problem(draft["values"]["schedule"])):
+        return {"ok": False, "code": "bad_input", "error": problem, "next": "ask for another time, then prepare again"}
     if args.confirm != drafts.confirm_code(draft):
         return {"ok": False, "code": "confirm_mismatch", "error": "the code does not match the content the user saw",
                 "next": "show the preview again and use its confirm_code"}
@@ -414,6 +420,10 @@ def submit_command(args) -> dict:
     if not result.get("confirmed") and unproven_list:
         return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"), "page_loads": result.get("page_loads", 0),
                 "error": unproven_list, "next": "do not delete again on your own; look at the section once (or ask the user to) before trying anything"}
+    if not result.get("confirmed") and "schedule" in draft["values"]:
+        return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"), "page_loads": result.get("page_loads", 0),
+                "error": "Schedule was pressed; the list of scheduled posts is not read, so it is not checked",
+                "next": "do not send again; ask the user to look at the scheduled posts on LinkedIn (the clock in the post window)"}
     if not result.get("confirmed"):
         return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"), "page_loads": result.get("page_loads", 0),
                 "error": "the button was pressed but the page shows no proof of the result",
