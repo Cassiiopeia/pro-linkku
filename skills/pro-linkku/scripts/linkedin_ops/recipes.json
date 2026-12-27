@@ -18,13 +18,16 @@
         "video": {"type": "video"},
         "visibility": {"type": "choice", "choices": ["anyone", "connections"], "default_setting": "post_visibility"},
         "comments": {"type": "choice", "choices": ["anyone", "connections", "off"], "default_setting": "post_comments"},
-        "schedule": {"type": "schedule"}
+        "schedule": {"type": "schedule"},
+        "document": {"type": "document", "suffixes": [".pdf", ".doc", ".docx", ".ppt", ".pptx"], "max_bytes": 52428800},
+        "document_title": {"type": "text", "max": 58}
       },
       "limits": {"visibility": {"connections": {"comments": ["connections"]}}},
       "limit_notes": {"visibility": "LinkedIn does not show comments off on a connections-only post, so it cannot be proven there"},
+      "not_kept": ["document_title"],
       "steps": [
         {"id": "open", "do": "click", "role": "button", "names": ["Start a post", "글 올리기", "업데이트 작성"]},
-        {"id": "clean", "do": "check", "without_buttons": true, "names": ["Remove media", "Remove", "미디어 삭제", "삭제"]},
+        {"id": "clean", "do": "check", "without_buttons": true, "needs_buttons": ["Media", "Add media", "Add a photo", "미디어", "미디어 추가", "사진 추가"], "names": ["Remove media", "Remove", "미디어 삭제", "삭제"]},
         {"id": "visibility", "do": "choose", "param": "visibility",
          "openers": ["Post to Anyone", "Post to Connections only", "전체 공개로 게시", "1촌에게만 게시", "공개범위: 전체공개", "공개범위: 1촌만"],
          "options": {"anyone": ["Anyone", "전체 공개", "전체공개"], "connections": ["Connections only", "1촌만"]},
@@ -38,6 +41,7 @@
         {"id": "media", "do": "click", "role": "button", "names": ["Media", "Add media", "Add a photo", "미디어", "미디어 추가", "사진 추가"], "if_param": "image"},
         {"id": "upload", "do": "upload", "if_param": "image"},
         {"id": "next", "do": "click", "role": "button", "names": ["Next", "Done", "다음", "완료"], "if_param": "image"},
+        {"id": "document", "do": "document", "if_param": "document", "more_names": ["Expand content types"], "add_names": ["Document"], "choose_names": ["Choose file"], "title_names": ["Document title"], "done_names": ["Done"]},
         {"id": "text", "do": "fill_editor", "role": "textbox", "names": ["Share your thoughts", "Text editor for creating content", "What do you want to talk about?", "콘텐츠를 만들기 위한 텍스트 편집기", "나누고 싶은 생각이 있으세요?", "생각 나누기"], "param": "text", "must_be_empty": true},
         {"id": "schedule_open", "do": "click", "role": "link", "names": ["Scheduled"], "if_param": "schedule"},
         {"id": "schedule", "do": "schedule", "if_param": "schedule", "date_names": ["Date"], "time_names": ["Time"], "confirm_names": ["Confirm"], "shown_before": "Posting at", "final_names": ["Schedule"]}

@@ -36,6 +36,7 @@ def _engine_plan(draft: dict, mode: str) -> dict:
             "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
             "images": draft.get("images"), "image_hashes": draft.get("image_hashes"), "video": draft.get("video"),
+            "document": draft.get("document"), "document_hash": draft.get("document_hash"),
             "screenshot": str(shot), "mask_words": _mask_words(), "stamp": f"{draft['id']}:{drafts.confirm_code({**draft, 'audience': None})}",  # fill 뒤에 읽은 값은 표시에서 뺌
             "filled_path": draft.get("filled_path", ""), "known": draft.get("known", {}),
             "expected_account": store.settings()["expected_account"] if mode == "fill" else None}
@@ -473,7 +474,8 @@ def submit_command(args) -> dict:
                        "do not publish it again"} if result.get("is_post_url_pending") else {}
     return {**pending, "summary": PICTURE_SUMMARIES[result.get("picture")].replace("picture", "video" if draft.get("video") else "picture"), "screenshot": result.get("screenshot"), "draft": draft["id"],
             **{key: result[key] for key in ("picture", "post_url", "post_check") if key in result},
-            **({"link_card_note": "the link card on the published post was not read: do not say it is there"} if draft.get("link_card") else {}), "page_loads": result.get("page_loads", 0)}
+            **({"link_card_note": "the link card on the published post was not read: do not say it is there"} if draft.get("link_card") else {}),
+            **({"document_note": "the document on the published post was not read back: do not say it is there"} if draft.get("document") else {}), "page_loads": result.get("page_loads", 0)}
 
 
 def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:

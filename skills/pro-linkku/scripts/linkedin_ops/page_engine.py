@@ -210,10 +210,28 @@ def set_schedule(page, step: dict, plan: dict) -> None:
     mark(box, editor["param"])
 
 
+def require_empty_attachments(page, step: dict) -> None:
+    """A composer that already holds an attachment stops the fill: its remove button, a document line, or no media button"""
+    def shown(names: list[str]) -> bool:
+        return any(visible(scope_of(page).get_by_role("button", name=names_pattern(n))) for n in names)
+
+    def leftover() -> bool:
+        return holds_document(page) or shown(step["names"])
+
+    # 첨부가 있으면 사진 단추가 사라짐: 빼기 단추 이름을 몰라도 남은 첨부(문서, 카드)를 알아챔
+    attach_names = step.get("needs_buttons", [])
+    deadline = time.time() + STEP_WAIT_SECONDS
+    while attach_names and not shown(attach_names) and not leftover() and time.time() < deadline:  # 늦게 뜨는 단추
+        page.wait_for_timeout(ELEMENT_POLL_MILLISECONDS)
+    if leftover() or (attach_names and not shown(attach_names)):
+        raise StepFailed("leftover_attachment", "the composer already holds an attachment (or its media button was not found); "
+                         "remove it first", step=step["id"])
+
+
 def run_step(page, step: dict, plan: dict, state: dict) -> None:
     values, action, param = plan["values"], step["do"], step.get("param")
     needed = step.get("if_param")
-    if needed and not (plan.get("image") if needed == "image" else needed in values):
+    if needed and not (plan.get(needed) if needed in ("image", "document") else needed in values):
         return
     if param and param not in values:
         return
@@ -222,12 +240,13 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
     if step.get("opens_dialog"):
         state["form_dialog"] = top_dialog(page)
     if step.get("without_buttons"):
-        if any(visible(scope_of(page).get_by_role("button", name=names_pattern(n))) for n in step["names"]):
-            raise StepFailed("leftover_attachment", "the composer already holds an attachment; remove it first",
-                             step=step["id"])
+        require_empty_attachments(page, step)
         return
     if step.get("when_no_editor"):
         show_editor(page, step)
+        return
+    if action == "document":
+        attach_document(page, step, plan)
         return
     if action == "schedule":
         set_schedule(page, step, plan)
@@ -380,6 +399,8 @@ def mismatches(page, plan: dict) -> list[str]:
             wrong.append(name)
     if plan.get("image") and page.evaluate("(a) => document.body.getAttribute(a)", UPLOAD_ATTRIBUTE) != plan["image_hash"]:
         wrong.append("image")
+    if plan.get("document") and not document_shown(page, plan):
+        wrong.append("document")
     return wrong
 
 
