@@ -167,9 +167,24 @@ def schedule_line(page, plan: dict) -> bool:
     return bool(dialogs) and wanted in " ".join(dialogs[-1].inner_text().split())
 
 
+# 그 시각의 화면(브라우저) UTC 오프셋 (분). 예약 창에는 시간대 글자가 없고 화면의 시간대를 씀
+PAGE_OFFSET_SCRIPT = """text => -new Date(text.replace(' ', 'T')).getTimezoneOffset()"""
+
+
+def check_time_zone(page, value: str) -> None:
+    try:
+        shown = page.evaluate(PAGE_OFFSET_SCRIPT, value)
+    except Exception:
+        shown = None
+    if shown != schedule_time.offset_minutes(value):
+        raise StepFailed("timezone_differs", "the LinkedIn window is not in this computer's time zone (or it could not be read); "
+                         "nothing was sent", fields=["schedule"])
+
+
 def set_schedule(page, step: dict, plan: dict) -> None:
     """Date and time into LinkedIn's schedule window, Confirm (sets the time only, sends nothing), then read it back"""
     value = plan["values"]["schedule"]
+    check_time_zone(page, value)
     window = scope_of(page)
     for key, text in (("date_names", schedule_time.date_text(value)), ("time_names", schedule_time.time_text(value))):
         boxes = [box for name in step[key] for box in visible(window.get_by_label(names_pattern(name)))]
@@ -224,7 +239,8 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
         state["editor"] = open_reply(page, step, values)
         return
     if action == "choose":
-        choose(page, step, values)
+        if param in values:  # 고르지 않은 공개 범위는 건드리지 않음
+            choose(page, step, values)
         return
     if action == "open_post_menu":
         open_post_menu(page, step, values)
@@ -338,9 +354,23 @@ def kept_fields(plan: dict) -> list[str]:
     return [name for name in plan["values"] if name not in plan.get("not_kept", [])]
 
 
+def kept_audience(page, plan: dict) -> dict:
+    """What the composer shows for the choices the user did not make; nothing is pressed"""
+    found = {step["param"]: audience_of(page, step) for step in plan["steps"]
+             if step["do"] == "choose" and step["param"] not in plan["values"]}
+    unread = [name for name, value in found.items() if value is None]
+    if unread:
+        raise StepFailed("choice_not_set", f"who the post goes to could not be read ({', '.join(unread)}); "
+                         "choose it and prepare again", step=unread[0])
+    return found
+
+
 def mismatches(page, plan: dict) -> list[str]:
     """Fields whose box is gone or holds something other than the approved value"""
     wrong = choice_mismatches(page, plan)
+    shown = plan.get("kept_audience") or {}  # submit 에서만: fill 때 읽어 승인받은 값
+    wrong += [step["param"] for step in plan["steps"]
+              if step["do"] == "choose" and step["param"] in shown and audience_of(page, step) != shown[step["param"]]]
     chosen = {step["param"] for step in plan["steps"] if step["do"] == "choose"}
     if "schedule" in plan["values"] and not schedule_line(page, plan):
         wrong.append("schedule")
@@ -467,6 +497,7 @@ def fill(page, plan: dict) -> dict:
     wrong = mismatches(page, plan)
     if wrong:
         raise StepFailed("values_differ", "the page does not show the approved values", fields=wrong)
+    audience = kept_audience(page, plan)
     card = link_card_state(page, plan)
     if plan["final"].get("needs_dialog"):
         confirm_dialog(page).evaluate("(e, [a, v]) => e.setAttribute(a, v)", [DIALOG_STAMP_ATTRIBUTE, plan["stamp"]])
@@ -475,6 +506,7 @@ def fill(page, plan: dict) -> dict:
         page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [COUNT_ATTRIBUTE, str(attached_count(page))])
     return {"ok": True, "step_seconds": step_seconds, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}), "before": state.get("before", {}),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
+            **({"audience": audience} if audience else {}),
             **({"link_card": card} if card else {}),
             **({"link_card_text": link_card_text(page, plan)} if card == "attached" else {}),
             **({"picture_order": plan["order_read"], "pictures": len(plan["images"])} if plan.get("images") else {}),

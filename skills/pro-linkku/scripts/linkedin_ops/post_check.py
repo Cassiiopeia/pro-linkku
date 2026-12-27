@@ -7,6 +7,12 @@ URL_PATTERN = re.compile(r"https?://\S+")
 RATIO_TOLERANCE = 0.02
 
 
+def _audience(draft: dict) -> dict:
+    if "visibility" in draft["values"]:
+        return {"value": draft["values"]["visibility"], "checked": "set and read back before the press"}
+    return {"value": draft.get("audience", {}).get("visibility"), "checked": "not chosen; read before the press, not changed"}
+
+
 def _squeeze(text: str) -> str:
     return re.sub(r"\s+", "", text)
 
@@ -47,9 +53,9 @@ def compare(draft: dict, seen: dict) -> dict:
     if draft.get("video"):
         return {"text": "same" if _is_text_there(draft["values"].get("text", ""), seen["text"]) else "differs",
                 "video": "seen" if seen.get("videos") else "not_seen",
-                "audience": {"value": draft["values"].get("visibility"), "checked": "set and read back before the press"}}
+                "audience": _audience(draft)}
     files = draft.get("images") or ([draft["image"]] if draft.get("image") else [])
     return {"text": "same" if _is_text_there(draft["values"].get("text", ""), seen["text"]) else "differs",
             "pictures": {"wanted": len(files), "shown": seen["pictures"]},
             "order": _order(files, seen["sizes"]) if files else "no_pictures",
-            "audience": {"value": draft["values"].get("visibility"), "checked": "set and read back before the press"}}
+            "audience": _audience(draft)}

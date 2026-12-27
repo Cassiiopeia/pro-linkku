@@ -7,8 +7,8 @@
 | Read | `read honors` · `read certifications` · `read comments --url <post>` |
 | Look anything up (feed, profiles, companies, search, messages) | `view <target>`; see `viewing.md` |
 | Own account | `read posts` · `read post-stats [--url <post>]` (latest post without it) · `read viewers` · `read notifications [--limit 20]` |
-| Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off; a connections-only post takes connections only); defaults from `config set --key post_visibility` / `post_comments` (both `connections`) |
-| Publish a post later | `post` field `schedule`: `"YYYY-MM-DD HH:MM"`, this computer's time, 10 minutes to 90 days ahead. `submit` presses Schedule once and answers `result_unknown` (the list of scheduled posts is not read): ask the user to look at it on LinkedIn. Changing or cancelling one is done there |
+| Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off; a connections-only post takes connections only); defaults from `config set --key post_visibility` / `post_comments` (both `keep`: not chosen, LinkedIn's value is left alone, `fill` reads it and its preview shows it) |
+| Publish a post later | `post` field `schedule`: `"YYYY-MM-DD HH:MM"`, this computer's time, 10 minutes to 90 days ahead. `submit` presses Schedule once and answers `result_unknown` (the list of scheduled posts is not read): ask the user to look at it on LinkedIn. The same text for the same time is refused after that (`maybe_already_scheduled`); only after the user has looked at the list and says yes, prepare again with `"may_repeat": true`. `fill` stops with `timezone_differs` when the LinkedIn window and this computer are not in the same time zone. Changing or cancelling a scheduled post is done on LinkedIn |
 | Change the text of a post that is out | `post-edit` {activity, `replace`: [{old, new}]} or {activity, text}; the preview shows only the changed paragraphs; pictures stay (LinkedIn does not let them be changed) |
 | Delete your own | `post-delete` {activity, quote} (ids from `read posts`) · `comment-delete` {url, author, quote} |
 | What was confirmed on the real site, section by section | `actions` (`sections`: command and date, or `not proven`; the source is `linkedin_ops/proof.json`) |
@@ -62,8 +62,9 @@ with a link (also a domain without `http`) and no picture or video: `attached`, 
 
 ## Audience and deletion
 
-The preview lists `visibility` and `comments`; both are set on every post and read back before the button. LinkedIn
-remembers the last choice, so the user's next hand-made post starts with it — say so when it differs from `anyone`.
+The preview lists `visibility` and `comments`. Only what the user chose is set; with `keep` nothing is touched and `fill`
+answers a new `preview` with the composer's values (show it before `submit`, which stops if they changed). LinkedIn
+remembers the last choice, so say that a chosen value also applies to the user's next post.
 Deletion cannot be undone: show the preview, and get a yes for that exact post or comment.
 
 ## Not yet verified on the real site

@@ -23,6 +23,16 @@ def problem(value: str, now: datetime | None = None) -> str | None:
     return "schedule must be within 90 days" if ahead > MAX_AHEAD else None
 
 
+def offset_minutes(value: str) -> int:
+    """UTC offset of this computer at that time"""
+    return int(datetime.strptime(value, INPUT_FORMAT).astimezone().utcoffset().total_seconds() // 60)
+
+
+def offset_text(value: str) -> str:
+    minutes = offset_minutes(value)
+    return f"UTC{'-' if minutes < 0 else '+'}{abs(minutes) // 60:02d}:{abs(minutes) % 60:02d}"
+
+
 def date_text(value: str) -> str:
     return datetime.strptime(value, INPUT_FORMAT).strftime("%m/%d/%Y")
 

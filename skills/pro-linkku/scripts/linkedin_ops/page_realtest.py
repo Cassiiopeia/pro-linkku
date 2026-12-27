@@ -52,14 +52,6 @@ def read_profile_sections(page, plan: dict) -> dict:
     return {"ok": True, "sections": rows}
 
 
-def audience_of(page, step: dict) -> str | None:
-    """Which value of this choice the composer shows now (by its button label), or None"""
-    for value, labels in step["chosen"].items():
-        if buttons_named(scope_of(page), labels):
-            return value
-    return None
-
-
 def require_empty_composer(page) -> None:
     """Closing a composer that holds words would ask to discard them: stop and leave the window as it is"""
     for box in visible(scope_of(page).locator(EDITOR_SELECTOR)):
