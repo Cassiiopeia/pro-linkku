@@ -20,7 +20,7 @@
         "comments": {"type": "choice", "choices": ["anyone", "connections", "off"], "default_setting": "post_comments"},
         "schedule": {"type": "schedule"},
         "document": {"type": "document", "suffixes": [".pdf", ".doc", ".docx", ".ppt", ".pptx"], "max_bytes": 104857600},
-        "document_title": {"type": "text"}
+        "document_title": {"type": "text", "max": 58}
       },
       "limits": {"visibility": {"connections": {"comments": ["connections"]}}},
       "limit_notes": {"visibility": "LinkedIn does not show comments off on a connections-only post, so it cannot be proven there"},
@@ -41,7 +41,7 @@
         {"id": "media", "do": "click", "role": "button", "names": ["Media", "Add media", "Add a photo", "미디어", "미디어 추가", "사진 추가"], "if_param": "image"},
         {"id": "upload", "do": "upload", "if_param": "image"},
         {"id": "next", "do": "click", "role": "button", "names": ["Next", "Done", "다음", "완료"], "if_param": "image"},
-        {"id": "document", "do": "document", "if_param": "document", "more_names": ["Expand content types", "More"], "add_names": ["Add a document"], "title_names": ["Document title", "Title"], "done_names": ["Done"]},
+        {"id": "document", "do": "document", "if_param": "document", "more_names": ["Expand content types"], "add_names": ["Document"], "choose_names": ["Choose file"], "title_names": ["Document title"], "done_names": ["Done"]},
         {"id": "text", "do": "fill_editor", "role": "textbox", "names": ["Share your thoughts", "Text editor for creating content", "What do you want to talk about?", "콘텐츠를 만들기 위한 텍스트 편집기", "나누고 싶은 생각이 있으세요?", "생각 나누기"], "param": "text", "must_be_empty": true},
         {"id": "schedule_open", "do": "click", "role": "link", "names": ["Scheduled"], "if_param": "schedule"},
         {"id": "schedule", "do": "schedule", "if_param": "schedule", "date_names": ["Date"], "time_names": ["Time"], "confirm_names": ["Confirm"], "shown_before": "Posting at", "final_names": ["Schedule"]}

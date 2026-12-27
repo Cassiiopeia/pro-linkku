@@ -1,5 +1,5 @@
 """A document post: the file and its title into LinkedIn's document window. browser.py appends this file to page_engine.py.
-Labels come from LinkedIn's help article a518909; not yet read on the real site"""
+Labels read on the real site (English, 2026-12-27) up to the title box; what the composer shows after Done is not read yet"""
 
 DOCUMENT_ATTRIBUTE = "data-pl-document"  # fill 때 올린 파일의 해시
 DOCUMENT_WAIT_SECONDS = 180  # 파일 올리기와 쪽 변환까지
@@ -14,15 +14,15 @@ def document_shown(page, plan: dict) -> bool:
 
 
 def attach_document(page, step: dict, plan: dict) -> None:
-    """More > Add a document > file > title > Done, then wait until the composer shows the title"""
-    for key in ("more_names", "add_names"):
-        button, _ = find_one(page, {"id": step["id"], "role": "button", "names": step[key]})
-        button.click()
+    """Expand content types > Document > Choose file > title > Done, then wait until the composer shows the title"""
+    for key, role in (("more_names", "button"), ("add_names", "link")):
+        control, _ = find_one(page, {"id": step["id"], "role": role, "names": step[key]})
+        control.click()
         page.wait_for_timeout(DOCUMENT_SETTLE_MILLISECONDS)
-    inputs = page.locator("input[type=file]")
-    if not inputs.count():
-        raise StepFailed("not_found", "no file input appeared in the document window", step=step["id"])
-    inputs.nth(inputs.count() - 1).set_input_files(plan["document"])
+    chooser_button, _ = find_one(page, {"id": step["id"], "role": "button", "names": step["choose_names"]})
+    with page.expect_file_chooser() as chooser:  # 파일 칸은 단추를 눌러야 생김
+        chooser_button.click()
+    chooser.value.set_files(plan["document"])
     deadline = time.time() + DOCUMENT_WAIT_SECONDS
     boxes = []
     while not boxes:  # 제목 칸은 올라간 뒤에 뜸
