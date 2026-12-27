@@ -229,6 +229,12 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
     if step.get("when_no_editor"):
         show_editor(page, step)
         return
+    if action == "remove_card":
+        remove_card(page, step)
+        return
+    if action == "pick_setting":
+        pick_setting(page, step, values)
+        return
     if action == "document":
         attach_document(page, step, plan)
         return
@@ -385,6 +391,11 @@ def mismatches(page, plan: dict) -> list[str]:
         wrong.append("image")
     if plan.get("document") and not document_shown(page, plan):
         wrong.append("document")
+    for step in plan["steps"]:
+        if step["do"] == "remove_card" and "link_preview" in plan["values"] and card_buttons(page, step["names"]):
+            wrong.append("link_preview")
+        if step["do"] == "pick_setting" and checked_setting(page, step) != plan["values"][step["param"]]:
+            wrong.append(step["param"])
     return wrong
 
 

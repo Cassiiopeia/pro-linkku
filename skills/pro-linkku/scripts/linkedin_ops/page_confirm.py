@@ -112,7 +112,7 @@ def link_card_state(page, plan: dict, wanted: str | None = None) -> str | None:
     """A post with a link and no media: "attached" only when a known card area is seen in the composer, "not_seen"
     after waiting, "not_checked" while recipes.json names no card area. None when no link card is expected"""
     text = plan["values"].get(plan.get("editor_param") or "", "")
-    if plan.get("link_card") is None or plan.get("document") or plan.get("image") or plan.get("images") or plan.get("video") or not (LINK_IN_TEXT.search(text) or BARE_DOMAIN.search(text)):
+    if plan.get("link_card") is None or "link_preview" in plan["values"] or plan.get("document") or plan.get("image") or plan.get("images") or plan.get("video") or not (LINK_IN_TEXT.search(text) or BARE_DOMAIN.search(text)):
         return None
     selectors = plan["link_card"].get("selectors") or []
     if not selectors:
@@ -245,6 +245,9 @@ def wait_for_confirmation(page, plan: dict, before: int) -> bool:
         elif kind == "edited_post":
             if not is_form_open and post_shows_text(page, plan):
                 return True
+        elif kind == "comment_setting":
+            if not is_form_open:
+                return setting_saved(page, plan)
         elif kind == "gone_comment":
             if not is_form_open and not matching_comments(page, plan):
                 return True
