@@ -474,7 +474,8 @@ def submit_command(args) -> dict:
                        "do not publish it again"} if result.get("is_post_url_pending") else {}
     return {**pending, "summary": PICTURE_SUMMARIES[result.get("picture")].replace("picture", "video" if draft.get("video") else "picture"), "screenshot": result.get("screenshot"), "draft": draft["id"],
             **{key: result[key] for key in ("picture", "post_url", "post_check") if key in result},
-            **({"link_card_note": "the link card on the published post was not read: do not say it is there"} if draft.get("link_card") else {}), "page_loads": result.get("page_loads", 0)}
+            **({"link_card_note": "the link card on the published post was not read: do not say it is there"} if draft.get("link_card") else {}),
+            **({"document_note": "the document on the published post was not read back: do not say it is there"} if draft.get("document") else {}), "page_loads": result.get("page_loads", 0)}
 
 
 def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:

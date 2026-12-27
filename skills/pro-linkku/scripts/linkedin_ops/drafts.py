@@ -99,6 +99,8 @@ def _stored_document(source: Path, spec: dict, draft: dict) -> None:
     """문서 사본: 승인한 파일 그대로 올림"""
     if source.suffix.lower() not in spec["suffixes"]:
         raise DraftError(f"document must be one of {', '.join(spec['suffixes'])}")
+    if not source.stat().st_size:
+        raise DraftError("document is empty")
     if source.stat().st_size > spec["max_bytes"]:
         raise DraftError(f"document is larger than {spec['max_bytes'] // 1024 // 1024} MB")
     folder = _folder() / f"{draft['id']}-document"

@@ -6,11 +6,34 @@ DOCUMENT_WAIT_SECONDS = 180  # 파일 올리기와 쪽 변환까지
 DOCUMENT_SETTLE_MILLISECONDS = 1000
 
 
+# 글 칸 밖의 한 줄 전체가 "<제목> • N page(s)" 인 것만 문서 (본문·이름에 든 제목, 처리 중 표시는 아님)
+DOCUMENT_LINE_SCRIPT = """(root, title) => {
+  const squeeze = text => (text || '').replace(/\\s+/g, ' ').trim();
+  const head = squeeze(title) + ' • ';
+  return [...root.querySelectorAll('*')].some(element => {
+    if (element.closest('[contenteditable=true], [role=textbox]') || !element.getClientRects().length) return false;
+    const line = squeeze(element.innerText);
+    return line.startsWith(head) && /^\\d+ pages?$/.test(line.slice(head.length));
+  });
+}"""
+
+
+# 쓰기 전 글 창에 남은 문서: "… • N page(s)" 줄
+LEFTOVER_DOCUMENT_SCRIPT = """root => [...root.querySelectorAll('*')].some(element =>
+  !element.closest('[contenteditable=true], [role=textbox]') && element.getClientRects().length
+  && /\\S • \\d+ pages?$/.test((element.innerText || '').replace(/\\s+/g, ' ').trim()))"""
+
+
+def holds_document(page) -> bool:
+    dialogs = visible(page.locator(DIALOG_SELECTOR))
+    return bool(dialogs) and dialogs[-1].evaluate(LEFTOVER_DOCUMENT_SCRIPT)
+
+
 def document_shown(page, plan: dict) -> bool:
-    """The composer holds the file uploaded by this fill and names its approved title"""
+    """The composer holds the file uploaded by this fill, under its approved title"""
     dialogs = visible(page.locator(DIALOG_SELECTOR))
     return (page.evaluate("(a) => document.body.getAttribute(a)", DOCUMENT_ATTRIBUTE) == plan["document_hash"]
-            and bool(dialogs) and plan["values"]["document_title"] in " ".join(dialogs[-1].inner_text().split()))
+            and bool(dialogs) and dialogs[-1].evaluate(DOCUMENT_LINE_SCRIPT, plan["values"]["document_title"]))
 
 
 def attach_document(page, step: dict, plan: dict) -> None:
