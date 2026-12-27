@@ -8,7 +8,7 @@ import shutil
 import time
 from pathlib import Path
 
-from linkedin_ops import picture_file, post_edit, recipes, store, video_file
+from linkedin_ops import paths, picture_file, post_edit, recipes, schedule_time, store, video_file
 from linkedin_ops.confirm_code import code_of
 from linkedin_ops.settings_table import KEEP_AUDIENCE
 
@@ -59,6 +59,8 @@ def _check_value(name: str, spec: dict, value):
         raise DraftError(f"{name} must be 1-12")
     if kind == "year" and not (value.isdigit() and 1900 <= int(value) <= 2100):
         raise DraftError(f"{name} must be a four-digit year")
+    if kind == "schedule" and (problem := schedule_time.problem(value)):
+        raise DraftError(problem)
     if kind == "text" and not spec.get("is_multiline") and "\n" in value:
         raise DraftError(f"{name} must be one line")
     if spec.get("max") and len(value) > spec["max"]:
@@ -89,6 +91,30 @@ def _stored_video(source: Path, draft: dict) -> None:
         raise DraftError(str(error)) from error
     shutil.copyfile(source, copy)
     draft.update(image=str(copy), image_hash=_file_hash(copy), image_name=source.name, first_frame=str(frame))
+
+
+def _sent_schedules_path() -> Path:
+    return paths.work_dir() / "scheduled.json"
+
+
+def _schedule_key(values: dict) -> str:
+    return code_of({"text": values["text"], "schedule": values["schedule"]})
+
+
+def is_schedule_sent(draft: dict) -> bool:
+    """Was Schedule already pressed for this text at this time (the result is never read back)"""
+    values = draft["values"]
+    return "schedule" in values and _schedule_key(values) in store.read_json(_sent_schedules_path(), {})
+
+
+def remember_schedule(values: dict, is_sent: bool) -> None:
+    """Recorded before the press; taken back when nothing was pressed"""
+    sent = store.read_json(_sent_schedules_path(), {})
+    if is_sent:
+        sent[_schedule_key(values)] = values["schedule"]
+    else:
+        sent.pop(_schedule_key(values), None)
+    store.write_json(_sent_schedules_path(), sent)
 
 
 def build(action: str, raw: dict) -> dict:
@@ -163,6 +189,11 @@ def preview(draft: dict) -> str:
     if draft["action"] == "post-edit":
         lines.append("changes:\n" + post_edit.changes(values["before"], values["text"]))
         values = {"activity": values["activity"]}
+    if "schedule" in values:
+        when = values["schedule"]
+        lines.append(f"publishing: not now; LinkedIn publishes it at {when} {schedule_time.offset_text(when)} (this computer's time)")
+    if draft.get("may_repeat"):
+        lines.append("note: this text was already sent for this time once; the user asked to send it again")
     audience_names = [name for name, spec in recipes.load(draft["action"])["params"].items() if spec.get("default_setting")]
     for name in (name for name in audience_names if name not in values):
         read = draft.get("audience", {}).get(name)

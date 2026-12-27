@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from linkedin_ops.input_text import read_input
-from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, photo_sheet, post_check, post_edit, proof, realtest, recipes, settings_table, signin_choice, store, view_commands
+from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, photo_sheet, post_check, post_edit, proof, realtest, recipes, schedule_time, settings_table, signin_choice, store, view_commands
 
 PROBE_RUN_TIMEOUT_SECONDS = 300  # 화면 점검 한 번의 상한
 
@@ -26,8 +26,12 @@ def _engine_plan(draft: dict, mode: str) -> dict:
     editor = next((s["param"] for s in recipe["steps"] if s["do"] == "fill_editor"), None)
     shot = paths.shots_dir() / f"{draft['id']}-{mode}.png"
     shot.parent.mkdir(parents=True, exist_ok=True)
-    return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": recipe["final"],
-            "success": recipe["success"], "link_card": recipe.get("link_card"), "approved_card": draft.get("link_card"), "approved_card_text": draft.get("link_card_text"),
+    final, success = recipe["final"], recipe["success"]
+    if "schedule" in draft["values"]:  # 예약: 마지막 단추는 게시가 아니라 예약, 결과는 읽지 않음
+        step = next(s for s in recipe["steps"] if s["do"] == "schedule")
+        final, success = {**final, "names": step["final_names"]}, {"kind": "manual"}
+    return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": final,
+            "success": success, "link_card": recipe.get("link_card"), "approved_card": draft.get("link_card"), "approved_card_text": draft.get("link_card_text"),
             "kept_audience": draft.get("audience") if mode == "submit" else None,
             "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
@@ -266,6 +270,17 @@ def has_recent_photo_backup() -> bool:
     return backup.is_file() and time.time() - backup.stat().st_mtime < PHOTO_BACKUP_MAX_AGE_SECONDS
 
 
+def _repeat_refusal(draft: dict) -> dict | None:
+    """Same text, same time, already sent once: stop until the user has looked at the scheduled list"""
+    if draft.get("may_repeat") or not drafts.is_schedule_sent(draft):
+        return None
+    return {"ok": False, "code": "maybe_already_scheduled",
+            "error": "it may already be scheduled; look at the scheduled posts on LinkedIn first",
+            "ask_user": "This post may already be scheduled. Please look at the scheduled posts on LinkedIn (the clock in "
+                        "the post window). Is it missing there, so it should be sent again?",
+            "next": 'only after the user says it is not there: prepare again with "may_repeat": true'}
+
+
 def prepare_command(args) -> dict:
     text = read_input(args.input)
     values = json.loads(text)
@@ -284,7 +299,14 @@ def prepare_command(args) -> dict:
         if problem:
             return {"ok": False, "code": "bad_input", "error": problem, "next": "read posts"}
     drafts.prune()
+    may_repeat = values.pop("may_repeat", False) is True
     draft = drafts.build(args.action, values)
+    if may_repeat:  # 사용자가 예약 목록을 보고 다시 보내라고 한 경우
+        draft["may_repeat"] = True
+        drafts.save(draft)
+    elif refusal := _repeat_refusal(draft):
+        drafts.discard(draft["id"])
+        return refusal
     if getattr(args, "known", None):  # 승인 때 알던 현재 글: 칸을 이름으로 못 찾을 때 씀
         draft["known"] = args.known
         drafts.save(draft)
@@ -369,6 +391,10 @@ def submit_command(args) -> dict:
     if draft["status"] != "filled":
         return {"ok": False, "code": "not_ready", "error": f"the draft is {draft['status']}",
                 "next": "fill it first" if draft["status"] == "prepared" else "check the site; prepare a new draft"}
+    if "schedule" in draft["values"] and (problem := schedule_time.problem(draft["values"]["schedule"])):
+        return {"ok": False, "code": "bad_input", "error": problem, "next": "ask for another time, then prepare again"}
+    if refusal := _repeat_refusal(draft):  # 같은 내용의 초안을 미리 만들어 둔 경우
+        return refusal
     if args.confirm != drafts.confirm_code(draft):
         return {"ok": False, "code": "confirm_mismatch", "error": "the code does not match the content the user saw",
                 "next": "show the preview again and use its confirm_code"}
@@ -381,11 +407,15 @@ def submit_command(args) -> dict:
         # Recorded as used before the click: if this process dies, the draft is never sent twice
         draft["status"] = "unknown"
         drafts.save(draft)
+        if "schedule" in draft["values"]:
+            drafts.remember_schedule(draft["values"], True)
         realtest.remember_pending(draft)
         try:
             result = browser.run_engine(_engine_plan(draft, "submit"))
         except browser.BrowserError as error:
             if error.code == "browser_not_open":
+                if "schedule" in draft["values"]:
+                    drafts.remember_schedule(draft["values"], False)
                 realtest.forget_pending()
                 draft["status"] = "filled"
                 drafts.save(draft)
@@ -399,6 +429,8 @@ def submit_command(args) -> dict:
         result["post_check"] = post_check.compare(draft, seen)
     if not result.get("pressed"):
         draft["status"] = "filled"
+        if "schedule" in draft["values"]:
+            drafts.remember_schedule(draft["values"], False)
     elif result.get("confirmed"):
         draft["status"] = "done"
         if not recipes.is_local_site():
@@ -420,6 +452,10 @@ def submit_command(args) -> dict:
     if not result.get("confirmed") and unproven_list:
         return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"), "page_loads": result.get("page_loads", 0),
                 "error": unproven_list, "next": "do not delete again on your own; look at the section once (or ask the user to) before trying anything"}
+    if not result.get("confirmed") and "schedule" in draft["values"]:
+        return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"), "page_loads": result.get("page_loads", 0),
+                "error": "Schedule was pressed; the list of scheduled posts is not read, so it is not checked",
+                "next": "do not send again; ask the user to look at the scheduled posts on LinkedIn (the clock in the post window)"}
     if not result.get("confirmed"):
         return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"), "page_loads": result.get("page_loads", 0),
                 "error": "the button was pressed but the page shows no proof of the result",
