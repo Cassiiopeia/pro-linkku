@@ -1,5 +1,5 @@
 """A document post: the file and its title into LinkedIn's document window. browser.py appends this file to page_engine.py.
-Labels read on the real site (English, 2026-12-27) up to the title box; what the composer shows after Done is not read yet"""
+Labels and the composer line "<title> • N pages" read on the real site (English, 2026-12-27)"""
 
 DOCUMENT_ATTRIBUTE = "data-pl-document"  # fill 때 올린 파일의 해시
 DOCUMENT_WAIT_SECONDS = 180  # 파일 올리기와 쪽 변환까지
@@ -18,6 +18,7 @@ def attach_document(page, step: dict, plan: dict) -> None:
     for key, role in (("more_names", "button"), ("add_names", "link")):
         control, _ = find_one(page, {"id": step["id"], "role": role, "names": step[key]})
         control.click()
+        page.mouse.move(0, 0)  # 새로 뜬 단추 위에 남으면 풍선말이 맨 위 창이 되어 다음 것을 못 찾음
         page.wait_for_timeout(DOCUMENT_SETTLE_MILLISECONDS)
     chooser_button, _ = find_one(page, {"id": step["id"], "role": "button", "names": step["choose_names"]})
     with page.expect_file_chooser() as chooser:  # 파일 칸은 단추를 눌러야 생김
