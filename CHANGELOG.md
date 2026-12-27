@@ -1,7 +1,24 @@
 # Changelog
 
-**Current version:** 0.21.1  
-**Last updated:** 2026-12-26T15:32:44Z  
+**Current version:** 0.21.2  
+**Last updated:** 2026-12-27T04:33:35Z  
+
+---
+
+## [0.21.2] - 2026-12-27
+
+**PR:** #443  
+
+**Bug fixes**
+- The default for who sees a post and who can comment changes from "connections only" to "keep": Linkku leaves LinkedIn's own setting as it is unless you choose, and shows you that setting before the post goes out. To keep posting to connections only, say so once and it is saved
+- A setting you choose for one post is shown with the note that LinkedIn keeps it for your next post too
+
+**New features**
+- Schedule a post: give a date and time. The preview shows the time with your time zone, Linkku stops if the window's time zone differs, and the same post is not scheduled twice without your confirmation
+- Scheduling was checked up to the Schedule button on the real LinkedIn (English interface); that LinkedIn then accepts the schedule was not checked
+
+**Improvements**
+- Text read from your LinkedIn pages is marked as page text in profile answers
 
 ---
 
