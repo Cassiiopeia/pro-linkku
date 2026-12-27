@@ -1,7 +1,21 @@
 # Changelog
 
-**Current version:** 0.21.2  
-**Last updated:** 2026-12-27T04:33:35Z  
+**Current version:** 0.21.3  
+**Last updated:** 2026-12-27T09:22:05Z  
+
+---
+
+## [0.21.3] - 2026-12-27
+
+**PR:** #450  
+
+**New features**
+- Post a document: attach a PDF, Word or PowerPoint file (up to 50 MB) with a title. Attaching was checked in the real LinkedIn post window; publishing a document post was not tried on a real account
+- Post a link without its preview card. Removing the card was checked in the real LinkedIn post window; publishing that post was not tried on a real account
+- Change who can comment on a post that is already out. Saving this setting was not tried on a real account
+
+**Improvements**
+- A post is not started while the post window still holds an earlier attachment
 
 ---
 
