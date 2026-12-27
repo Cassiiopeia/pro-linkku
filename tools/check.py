@@ -51,6 +51,12 @@ FORM_ROWS = {"certificates": "certifications"}
 for name in forms["sections"]:
     if FORM_ROWS.get(name, name) not in proof["tasks"]:
         problems.append(f"task table has no row for the form section: {name}")
+# 명령이 없는 작업은 no_command_yet 에 적힌 것뿐: 새로 생기면 실패, 명령이 생기면 목록에서 뺌
+WAYS = ("add", "change", "remove", "reorder")
+without = {(name, way) for name, row in proof["tasks"].items() for way in WAYS if not row.get(way)}
+declared = {(name, way) for name, ways in proof["no_command_yet"].items() for way in ways}
+problems += [f"task without a command: {name} {way}" for name, way in sorted(without - declared)]
+problems += [f"no_command_yet lists a task that has a command or is gone: {name} {way}" for name, way in sorted(declared - without)]
 if set(proof["sections"]) != set(proof["tasks"]):
     problems.append(f"task table and proof rows differ: {sorted(set(proof['sections']) ^ set(proof['tasks']))}")
 # 문서의 상대 링크가 실제 파일을 가리키는지 (웹 주소, 문서 안 위치, 코드 블록은 제외)
