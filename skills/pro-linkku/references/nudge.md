@@ -6,7 +6,7 @@ One command, `topics nudge`, decides; you never decide the limits.
 1. After a release, a merged feature, a closed hard bug or an award, **at the end of your normal report**, never in the middle of work:
    `topics nudge --title "<what just finished, plain words>" --category <promotion|retrospective|award|milestone|learning> [--repo NAME] [--is-private] --session <this work session id>`
    (`projects new` from `references/projects.md` gives the facts of a new release or award.)
-2. `say: null` > say nothing, not even that you checked (`silent_because` is for you). `say` is one short line: add it as the last line of the report, nothing else.
+2. `say: null` > add nothing about it to the report (`silent_because` is for you). `say` is one short line: add it as the last line of the report, nothing else.
 3. Answers (`answers` in the result): "응" > start the post flow with `id` (`references/conversation.md`); "나중에" > `topics set --id ID --status later --reason "..." --missing "..."`;
    "이런 건 빼 줘" > `topics nudge --status mute --category <that category>`, then do not suggest that kind.
 4. Switch: `--status off` also after one word later ("그만"); `--status status` shows the state.
