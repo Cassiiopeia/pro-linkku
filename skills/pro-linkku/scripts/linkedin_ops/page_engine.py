@@ -245,6 +245,12 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
     if step.get("when_no_editor"):
         show_editor(page, step)
         return
+    if action == "remove_card":
+        remove_card(page, step, plan)
+        return
+    if action == "pick_setting":
+        state.setdefault("current_setting", {})[param] = pick_setting(page, step, values)
+        return
     if action == "document":
         attach_document(page, step, plan)
         return
@@ -401,6 +407,11 @@ def mismatches(page, plan: dict) -> list[str]:
         wrong.append("image")
     if plan.get("document") and not document_shown(page, plan):
         wrong.append("document")
+    for step in plan["steps"]:
+        if step["do"] == "remove_card" and "link_preview" in plan["values"] and is_card_shown(page, step["names"], plan):
+            wrong.append("link_preview")
+        if step["do"] == "pick_setting" and checked_setting(page, step) != plan["values"][step["param"]]:
+            wrong.append(step["param"])
     return wrong
 
 
@@ -528,6 +539,7 @@ def fill(page, plan: dict) -> dict:
     return {"ok": True, "step_seconds": step_seconds, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}), "before": state.get("before", {}),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
             **({"audience": audience} if audience else {}),
+            **({"current_setting": state["current_setting"]} if state.get("current_setting") else {}),
             **({"link_card": card} if card else {}),
             **({"link_card_text": link_card_text(page, plan)} if card == "attached" else {}),
             **({"picture_order": plan["order_read"], "pictures": len(plan["images"])} if plan.get("images") else {}),

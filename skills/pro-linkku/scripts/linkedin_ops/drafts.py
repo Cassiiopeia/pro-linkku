@@ -13,6 +13,7 @@ from linkedin_ops.confirm_code import code_of
 from linkedin_ops.settings_table import KEEP_AUDIENCE
 
 KEEP_DAYS = 30
+LINK_IN_POST = re.compile(r"https?://\S+|\b[\w-]+\.[a-z]{2,}\b", re.IGNORECASE)
 
 
 class DraftError(ValueError):
@@ -34,6 +35,8 @@ def confirm_code(draft: dict) -> str:
     content = {key: draft[key] for key in ("id", "action", "values", "url", "image_hash")}
     if draft.get("image_hashes"):
         content["image_hashes"] = draft["image_hashes"]  # 그림마다의 내용과 순서
+    if draft.get("current_setting"):
+        content["current_setting"] = draft["current_setting"]
     if draft.get("document_hash"):
         content["document_hash"] = draft["document_hash"]
     if draft.get("audience"):
@@ -179,6 +182,11 @@ def build(action: str, raw: dict) -> dict:
         else:
             draft["values"][name] = _check_value(name, spec, value)
     draft["url"] = url
+    if "link_preview" in raw:
+        if not LINK_IN_POST.search(raw.get("text", "")):
+            raise DraftError("link_preview goes with a link in the text")
+        if {"image", "images", "video", "document"} & set(raw):
+            raise DraftError("a post with pictures, video or a document has no link card to remove")
     for name, by_value in recipe.get("limits", {}).items():
         for other, allowed in by_value.get(draft["values"].get(name), {}).items():
             if other in draft["values"] and draft["values"][other] not in allowed:
@@ -222,6 +230,10 @@ def preview(draft: dict) -> str:
         read = draft.get("audience", {}).get(name)
         lines.append(f"{name}: " + (f"{read} (not chosen: left as LinkedIn has it)" if read
                                     else "not chosen, left as LinkedIn has it (`fill` reads it)"))
+    if draft["action"] == "post-comments":
+        current = draft.get("current_setting", {}).get("comments")
+        lines += [f"comments now: {current or 'not read yet (`fill` reads it)'}",
+                  "comments already on the post: they stay (LinkedIn says so in that window)"]
     if draft.get("document"):
         file = Path(draft["document"])
         lines.append(f"document: {file.name} ({file.stat().st_size // 1024} KB)")
