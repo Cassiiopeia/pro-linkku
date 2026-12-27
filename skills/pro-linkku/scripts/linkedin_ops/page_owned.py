@@ -135,6 +135,9 @@ def open_post_menu(page, step: dict, values: dict) -> None:
         raise StepFailed("post_not_found", "that post is not in the list of your posts", step=step["id"])
     if normalize(values["quote"]).lower() not in normalize(item.inner_text()).lower():
         raise StepFailed("quote_mismatch", "the post does not contain the quoted words", step=step["id"])
+    if any(item.locator(f"a[href*='{part}']").count() for part in step.get("refuse_links", [])):
+        raise StepFailed("article_not_supported", "this is an article or links to one; turning comments off there deletes them, "
+                         "so it is not changed here", step=step["id"])
     buttons = buttons_containing(item, step["names"])
     if len(buttons) != 1:
         raise StepFailed("selector_drift", "the post has no single menu button", step=step["id"])

@@ -361,7 +361,8 @@
       "covers": [
         "action:comment",
         "action:reply",
-        "action:comment-delete"
+        "action:comment-delete",
+        "action:post-comments"
       ],
       "evidence": {
         "macos": 388,
@@ -369,12 +370,12 @@
       },
       "ko": {
         "title": "댓글과 답글",
-        "line": "댓글을 달고 답하고, 내 댓글은 지워요.",
+        "line": "댓글을 달고 답하고, 내 댓글은 지우고, 올린 글의 댓글 범위를 바꿔요.",
         "say": "그 댓글에 고맙다고 답해 줘"
       },
       "en": {
         "title": "Comments and replies",
-        "line": "Comment, reply and delete your own comments.",
+        "line": "Comments, replies, deletes your own, and sets who can comment on a post.",
         "say": "Reply thanks to that comment"
       }
     },

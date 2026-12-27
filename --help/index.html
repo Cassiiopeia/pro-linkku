@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linkku: dress up your LinkedIn profile by talking to AI</title>
+<meta name="description" content="Say one line about what you built. Linkku rewrites your LinkedIn banner, headline, About and experience, then drafts posts in your voice. Free and open source.">
+<link rel="canonical" href="https://cassiiopeia.github.io/pro-linkku/">
+<link rel="alternate" hreflang="en" href="https://cassiiopeia.github.io/pro-linkku/"><link rel="alternate" hreflang="ko" href="https://cassiiopeia.github.io/pro-linkku/ko.html"><link rel="alternate" hreflang="x-default" href="https://cassiiopeia.github.io/pro-linkku/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linkku">
+<meta property="og:title" content="Linkku: dress up your LinkedIn profile by talking to AI">
+<meta property="og:description" content="Say one line about what you built. Linkku rewrites your LinkedIn banner, headline, About and experience, then drafts posts in your voice. Free and open source.">
+<meta property="og:url" content="https://cassiiopeia.github.io/pro-linkku/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://cassiiopeia.github.io/pro-linkku/img/linkku-before-after.en.jpg">
+<meta property="og:image:width" content="1400">
+<meta property="og:image:height" content="765">
+<meta property="og:image:alt" content="A made-up LinkedIn profile before and after Linkku">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Linkku", "alternateName": ["pro-linkku"], "description": "Say one line about what you built. Linkku rewrites your LinkedIn banner, headline, About and experience, then drafts posts in your voice. Free and open source.", "url": "https://cassiiopeia.github.io/pro-linkku/", "image": "https://cassiiopeia.github.io/pro-linkku/img/linkku-before-after.en.jpg", "inLanguage": "en", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Windows, Linux", "sameAs": "https://github.com/Cassiiopeia/pro-linkku", "author": {"@type": "Person", "name": "Cassiiopeia", "url": "https://github.com/Cassiiopeia"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<link rel="icon" href="img/mark.svg">
+<link rel="preload" as="font" type="font/woff2" href="img/manrope-latin.woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<a class="skip" href="#demo">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="#top"><img width="48" height="48" src="img/mark.svg" alt="">Linkku</a>
+  <nav aria-label="This page">
+    <a href="#use">How it works</a><a href="#features">All features</a><a href="#questions">FAQ</a>
+  </nav>
+  <nav aria-label="Language and source">
+    <a href="ko.html" hreflang="ko" lang="ko">한국어</a>
+    <a class="pill" href="#start">Install <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="demo">
+  <section class="hero wrap">
+    <div class="pitch">
+      <p class="tag">Free and open source · AI agent skill</p>
+      <h1>Still doing<br><em>LinkedIn<svg viewBox="0 0 253 24" aria-hidden="true"><path d="M4 17Q128 -3 248 10Q173 9 123 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/></svg></em> solo?</h1>
+      <p class="lead">Say one line about what you built. Linkku rewrites your banner, headline and experience, then drafts the post in your voice.</p>
+      <div class="actions">
+        <a class="pill" href="#start">Install it free <span aria-hidden="true">↓</span></a>
+        <a href="#use">See how it works <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="switch" role="group" aria-label="Fictional LinkedIn profile">
+        <label><input type="radio" name="view" value="before"><span>Before</span></label>
+        <label><input type="radio" name="view" value="after" checked><span>After</span></label>
+      </div>
+      <div class="print">
+        <article class="profile">
+          <div class="cover"><img class="new" src="img/cover.svg" width="600" height="175" alt=""></div>
+          <div class="info">
+            <img class="portrait" src="img/avatar.svg" width="160" height="160" alt="">
+            <h2>Mono</h2>
+            <div class="headline"><p class="old">App developer</p><p class="new">I build apps that soundtrack your ride home.</p></div>
+            <h3>Featured</h3>
+            <div class="project">
+              <p class="old">No featured projects yet.</p>
+              <div class="new"><img width="600" height="175" src="img/cover.svg" alt=""><div><strong>Side B</strong><p>One new song every evening</p></div></div>
+            </div>
+          </div>
+        </article>
+        <div class="new tape"></div>
+        <img class="new vinyl" src="img/record.svg" width="154" height="154" alt="">
+        <svg class="new sparks" aria-hidden="true" viewBox="0 0 88 96"><path fill="#ffca32" stroke="#171722" stroke-width="3" d="M38 5Q41 39 71 44Q39 49 35 83Q31 49 4 44Q34 39 38 5Z"/><path fill="#304cff" d="M71 60Q73 75 88 77Q74 80 71 95Q68 80 54 77Q69 74 71 60Z"/></svg>
+        <svg class="new rays" aria-hidden="true" viewBox="0 0 82 68"><path d="m10 38 4-31m12 34L51 9M40 54l35-8" fill="none" stroke="#344afa" stroke-width="7" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </section>
+  <section id="start">
+    <div class="wrap chapter">
+      <div>
+        <h2>Install it. Then just ask.</h2>
+        <p class="lead">You need Node.js for the first command, Python 3.9 or newer and Chrome (or Edge or Chromium). It runs on macOS, Windows and Linux.</p>
+      </div>
+      <ol>
+        <li>
+          <h3>Pick your AI tool and paste the command in a terminal.</h3>
+          <div class="picks" role="radiogroup" aria-label="Pick your agent"><label><input type="radio" name="agent" value="agent-0" checked><span>Claude Code</span></label><label><input type="radio" name="agent" value="agent-1"><span>Codex</span></label><label><input type="radio" name="agent" value="agent-2"><span>Antigravity</span></label><label><input type="radio" name="agent" value="agent-3"><span>Gemini CLI</span></label><label><input type="radio" name="agent" value="agent-4"><span>Cursor</span></label><label><input type="radio" name="agent" value="agent-5"><span>GitHub Copilot</span></label><label><input type="radio" name="agent" value="agent-6"><span>omp</span></label><label><input type="radio" name="agent" value="agent-7"><span>pi</span></label><label><input type="radio" name="agent" value="agent-8"><span>Qwen Code</span></label></div><div class="command" id="agent-0"><code aria-label="Claude Code">claude plugin marketplace add Cassiiopeia/pro-linkku
+claude plugin install pro-linkku@pro-linkku-marketplace --scope user</code><button type="button" hidden data-copy="claude plugin marketplace add Cassiiopeia/pro-linkku
+claude plugin install pro-linkku@pro-linkku-marketplace --scope user" aria-label="Claude Code: Copy the install command">Copy</button></div><div class="command" id="agent-1"><code aria-label="Codex">codex plugin marketplace add Cassiiopeia/pro-linkku
+codex plugin add pro-linkku@pro-linkku-marketplace</code><button type="button" hidden data-copy="codex plugin marketplace add Cassiiopeia/pro-linkku
+codex plugin add pro-linkku@pro-linkku-marketplace" aria-label="Codex: Copy the install command">Copy</button></div><div class="command" id="agent-2"><code aria-label="Antigravity">npx skills add Cassiiopeia/pro-linkku -g -a antigravity</code><button type="button" hidden data-copy="npx skills add Cassiiopeia/pro-linkku -g -a antigravity" aria-label="Antigravity: Copy the install command">Copy</button></div><div class="command" id="agent-3"><code aria-label="Gemini CLI">gemini extensions install https://github.com/Cassiiopeia/pro-linkku</code><button type="button" hidden data-copy="gemini extensions install https://github.com/Cassiiopeia/pro-linkku" aria-label="Gemini CLI: Copy the install command">Copy</button></div><div class="command" id="agent-4"><code aria-label="Cursor">npx skills add Cassiiopeia/pro-linkku -g -a cursor</code><button type="button" hidden data-copy="npx skills add Cassiiopeia/pro-linkku -g -a cursor" aria-label="Cursor: Copy the install command">Copy</button></div><div class="command" id="agent-5"><code aria-label="GitHub Copilot">npx skills add Cassiiopeia/pro-linkku -g -a github-copilot</code><button type="button" hidden data-copy="npx skills add Cassiiopeia/pro-linkku -g -a github-copilot" aria-label="GitHub Copilot: Copy the install command">Copy</button></div><div class="command" id="agent-6"><code aria-label="omp">omp plugin marketplace add Cassiiopeia/pro-linkku
+omp plugin install pro-linkku@pro-linkku-marketplace</code><button type="button" hidden data-copy="omp plugin marketplace add Cassiiopeia/pro-linkku
+omp plugin install pro-linkku@pro-linkku-marketplace" aria-label="omp: Copy the install command">Copy</button></div><div class="command" id="agent-7"><code aria-label="pi">pi install git:github.com/Cassiiopeia/pro-linkku</code><button type="button" hidden data-copy="pi install git:github.com/Cassiiopeia/pro-linkku" aria-label="pi: Copy the install command">Copy</button></div><div class="command" id="agent-8"><code aria-label="Qwen Code">qwen extensions install Cassiiopeia/pro-linkku:pro-linkku</code><button type="button" hidden data-copy="qwen extensions install Cassiiopeia/pro-linkku:pro-linkku" aria-label="Qwen Code: Copy the install command">Copy</button></div>
+          <p>New versions have a command too. <a href="https://github.com/Cassiiopeia/pro-linkku#install">See the update commands</a></p>
+        </li>
+        <li><h3>Restart your AI tool and say:</h3>
+          <div class="command say"><q>Set up Linkku and help me dress up my LinkedIn profile.</q><button type="button" hidden data-copy="Set up Linkku and help me dress up my LinkedIn profile." aria-label="Copy this sentence">Copy</button></div></li>
+        <li><h3>Sign in and share what you built.</h3><p>Sign in the way you always do: Google, Microsoft, Apple or email. Linkku shows your current profile alongside its edits.</p></li>
+      </ol>
+      <p class="copy-state" role="status"></p>
+    </div>
+  </section>
+  <section id="use">
+    <div class="wrap">
+      <div class="quote">
+        <img width="160" height="160" src="img/avatar.svg" alt=""><blockquote>“I made an app that picks one song a day for the ride home.”</blockquote>
+      </div>
+      <div class="chapter">
+        <div>
+          <h2>One sentence.<br>A whole new profile.</h2>
+          <p class="lead">Linkku reads your profile and rewrites it so anyone gets what you do at a glance.</p>
+          <p>Say yes once, and Linkku puts the banner, headline, About, featured work and experience on your profile.</p>
+        </div>
+        <div class="pages">
+          <article class="sheet">
+            <h3>About</h3><p>I spent every commute scrolling through playlists. So I made Side B. Open it in the evening and there’s just one song.</p>
+            <h3>Experience</h3><p>Designed and built Side B, including the feature that picks a new song for each evening commute.</p>
+          </article>
+          <img width="154" height="154" src="img/record.svg" alt="">
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="chapter voice wrap">
+    <div>
+      <h2>Stop putting off that first post</h2>
+      <p class="lead">Don't like a line? Say so and Linkku rewrites it on the spot. Compare the two voices below.</p>
+      <div class="switch" role="group" aria-label="Post tone">
+        <label><input type="radio" name="tone" value="friendly" checked><span>Casual</span></label>
+        <label><input type="radio" name="tone" value="short"><span>Brief</span></label>
+      </div>
+    </div>
+    <div class="post sheet">
+      <div class="author"><img width="160" height="160" src="img/avatar.svg" alt=""><div><strong>Mono</strong><small>Connections only · Draft preview</small></div></div>
+      <div class="wave" aria-hidden="true">
+        <svg viewBox="0 0 300 36" fill="none" stroke-linecap="round" stroke-width="4">
+          <path stroke="currentColor" d="M4 16v4m8-9v14m8-20v26m8-17v8m8-12v16m8-11v6m8-12v18m8-24v30m8-25v20m8-16v12m8-8v4m8-10v16m8-19v22m8-25v28m8-17v6m8-9v12m8-8v4m8-10v16m8-13v10m8-20v30m8-27v24m8-16v8m8-12v16m8-19v22m8-14v6m8-9v12m8-9v6m8-13v20m8-24v28m8-23v18m8-13v8m8-10v12m8-8v4m8-11v18m8-22v26m8-17v8m8-14v20m8-13v6"/>
+        </svg>
+      </div>
+      <div class="draft"><p>What should I listen to on the way home? By the time I pick a song, I’m at my stop. So I made Side B. Every evening it picks just one track for the ride.</p><p>I built Side B. It picks one song for your commute home every evening.</p></div>
+      <h3>Nothing goes live without your yes.</h3><p>You see the text and who can read it before it goes out.</p>
+    </div>
+  </section>
+  <section id="features" class="wrap all">
+    <h2>All features</h2>
+    <p class="lead">Say it and it is done. Hand any of these sentences to your agent.</p>
+    <nav class="jumps" aria-label="Feature groups"><a href="#all-read">Read</a><a href="#all-find">Find</a><a href="#all-write">Write and send</a><a href="#all-profile">Profile</a><a href="#all-ideas">Drafts and ideas</a><a href="#all-setup">Setup</a></nav><div class="group" id="all-read"><h3>Read</h3><ul><li><div><b>My posts and their numbers</b><span>Your posts, their numbers and comments.</span></div><div><q class="say">How did my last post do?</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li><li><div><b>Who viewed you</b><span>Tells you who viewed your profile.</span></div><div><q class="say">Who viewed my profile?</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li><li><div><b>Notifications</b><span>Your notifications and unread counts.</span></div><div><q class="say">Anything new on LinkedIn?</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li><li><div><b>Read your profile</b><span>Reads what is on your profile now.</span></div><div><q class="say">What is on my profile now?</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li><li><div><b>Feed</b><span>Goes through what people are posting.</span></div><div><q class="say">What is in my feed?</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li></ul></div><div class="group" id="all-find"><h3>Find</h3><ul><li><div><b>Company pages</b><span>A company&#x27;s notices, about, jobs and people.</span></div><div><q class="say">Show me that company&#x27;s news</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li><li><div><b>A person&#x27;s profile</b><span>Reads another person&#x27;s profile.</span></div><div><q class="say">Show me their profile</q></div><p class="chips"><span class="os">Mac</span></p></li><li><div><b>Search</b><span>People, companies, posts, jobs, groups and events.</span></div><div><q class="say">Find backend jobs</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li><li><div><b>Invitations and connections</b><span>Invitations, connections and who you follow.</span></div><div><q class="say">Any invitations?</q></div><p class="chips"><span class="os">Mac</span></p></li><li><div><b>Saved posts and lists</b><span>Saved posts, groups, events, newsletters, jobs.</span></div><div><q class="say">Show my saved posts</q></div><p class="chips"><span class="os">Mac</span></p></li><li><div><b>Message list</b><span>Shows your message list.</span></div><div><q class="say">Show my messages</q></div><p class="chips"><span class="os">Mac</span></p></li></ul></div><div class="group" id="all-write"><h3>Write and send</h3><ul><li><div><b>Publish a post</b><span>Written in your voice, with one or several pictures.</span></div><div><q class="say">Post about this project</q></div><p class="chips"><span class="os">Mac</span></p></li><li><div><b>Post a video</b><span>Publishes a post with a video.</span></div><div><q class="say">Post it with this video</q></div><p class="chips"><span class="os">Mac</span></p></li><li><div><b>Edit a post</b><span>Changes the text of a published post.</span></div><div><q class="say">Fix the second line of that post</q></div><p class="chips"><span class="os">Mac</span></p></li><li><div><b>Delete a post</b><span>Deletes a post of yours.</span></div><div><q class="say">Delete that post</q></div><p class="chips"><span class="os">Mac</span></p></li><li><div><b>Comments and replies</b><span>Comment, reply and delete your own comments.</span></div><div><q class="say">Reply thanks to that comment</q></div><p class="chips"><span class="os">Mac</span></p></li></ul></div><div class="group" id="all-profile"><h3>Profile</h3><ul><li><div><b>Awards and certifications</b><span>Adds them from a certificate photo, edits and removes them.</span></div><div><q class="say">Add this award</q></div><p class="chips"><span class="os">Mac</span></p></li><li><div><b>Education</b><span>Adds and edits your schools.</span></div><div><q class="say">Add my school</q></div><p class="chips"><span class="os">Mac</span></p></li><li><div><b>What to fix next</b><span>Looks at your profile and picks what to add.</span></div><div><q class="say">What should I fix first?</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li><li><div><b>Headline ideas and About</b><span>Suggests a headline for your kind of work and changes it after your yes.</span></div><div><q class="say">Suggest a headline for me</q></div><p class="chips"></p></li><li><div><b>Banner, three to choose from</b><span>Draws three banners from your work and puts up the one you pick.</span></div><div><q class="say">Make me a banner</q></div><p class="chips"></p></li><li><div><b>Profile photo</b><span>Picks and changes your photo, keeping the old one.</span></div><div><q class="say">Change my photo</q></div><p class="chips"></p></li><li><div><b>Featured with card pictures</b><span>Makes card pictures from your own app screens, shows the row, then adds to it.</span></div><div><q class="say">Feature this project</q></div><p class="chips"></p></li><li><div><b>Experience, projects, skills, languages</b><span>Fills each part of your profile.</span></div><div><q class="say">Add Spring to my skills</q></div><p class="chips"></p></li></ul></div><div class="group" id="all-ideas"><h3>Drafts and ideas</h3><ul><li><div><b>Find your projects</b><span>Picks what is worth showing from GitHub and your folders.</span></div><div><q class="say">What of mine is worth posting?</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li><li><div><b>Ideas and schedule</b><span>Keeps post ideas and plans dates.</span></div><div><q class="say">Plan my next posts</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li><li><div><b>Learns your voice</b><span>Learns how you write and remembers your edits.</span></div><div><q class="say">Write it the way I do</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li><li><div><b>Brag posts and cards</b><span>Turns what happened into a post and a card.</span></div><div><q class="say">Write a post about my award</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li></ul></div><div class="group" id="all-setup"><h3>Setup</h3><ul><li><div><b>Connect and check</b><span>Sign in once, and check what is missing.</span></div><div><q class="say">Connect my LinkedIn</q></div><p class="chips"><span class="os">Mac</span><span class="os">Windows</span></p></li></ul></div>
+  </section>
+  <section id="settings" class="wrap all">
+    <h2>Settings by asking</h2>
+    <p class="lead">Say this and it changes.</p>
+    <ul class="settings"><li><b>Tone</b><q class="say">Keep it short and polite</q></li><li><b>Language</b><q class="say">Write in English</q></li><li><b>Writing rules</b><q class="say">No emoji</q></li><li><b>Words to leave out</b><q class="say">Never say &#x27;game changer&#x27;</q></li><li><b>Time between changes</b><q class="say">Take it slower</q></li><li><b>Who sees your posts</b><q class="say">Make my posts public from now on</q></li><li><b>Who can comment</b><q class="say">Only connections can comment</q></li><li><b>How to sign in</b><q class="say">Sign in with Google</q></li><li><b>Browser profile</b><q class="say">Use my work profile</q></li><li><b>Show the window</b><q class="say">Hide the window</q></li><li><b>Which account</b><q class="say">Work only on this account</q></li><li><b>Learn from your network</b><q class="say">Look at what my network reacts to</q></li></ul>
+  </section>
+  <section class="wrap chapter" id="questions">
+    <h2>Questions</h2>
+    <div>
+      <details><summary>Can I use it now?</summary><p>Yes. Install it and say what you made.</p></details>
+      <details><summary>How do I find my next topic?</summary><p>Linkku looks through your GitHub repositories, releases, agent session titles and note folders you choose. It suggests a series and a schedule. It only reads session titles, never the messages.</p></details>
+      <details><summary>Can it publish without asking me?</summary><p>No. You see it first and say yes.</p></details>
+      <details><summary>Where does my data go?</summary><p>Settings, drafts and logs stay on your computer. What your agent reads goes to the AI model you use.</p></details>
+      <details><summary>Where is my password kept?</summary><p>You sign in on LinkedIn's own screen, and Linkku stores no password. For automatic sign-ins, you can choose to keep it in your system keychain.</p></details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img width="48" height="48" src="img/mark.svg" alt="">Linkku</a>
+    <a href="https://github.com/Cassiiopeia/pro-linkku">Source code</a>
+    <a href="https://github.com/Cassiiopeia/pro-linkku/issues">Report a problem</a>
+    <a href="https://github.com/Cassiiopeia/pro-linkku/milestones">Milestones</a>
+    <a href="#top">Back to top ↑</a>
+    <small>LinkedIn is a trademark of LinkedIn Corporation.</small>
+  </div>
+</footer>
+<script>
+  // 고른 에이전트의 설치 명령만 보임
+  const agentPicks = document.querySelectorAll('[name=agent]');
+  const showPickedAgent = () => agentPicks.forEach(pick => document.getElementById(pick.value).hidden = !pick.checked);
+  agentPicks.forEach(pick => pick.addEventListener('change', showPickedAgent));
+  showPickedAgent();
+
+  const copyState = document.querySelector('.copy-state');
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      let isCopied = true;
+      try { await navigator.clipboard.writeText(button.dataset.copy); } catch { isCopied = false; }
+      copyState.textContent = isCopied ? "Copied" : "Could not copy. Please select the text yourself.";
+      if (isCopied) button.textContent = "Copied";
+      setTimeout(() => { button.textContent = "Copy"; copyState.textContent = ''; }, 3000);
+    });
+  }
+
+  // 본문을 숨기지 않고 종이와 음반이 처음 들어올 때만 움직인다.
+  if ('IntersectionObserver' in window) {
+    const appear = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('land');
+        appear.unobserve(entry.target);
+      }
+    }, {threshold: 0.3});
+    document.querySelectorAll('.quote, .pages, .post').forEach(item => appear.observe(item));
+  }
+</script>
+</body>
+</html>

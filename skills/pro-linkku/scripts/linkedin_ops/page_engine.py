@@ -222,18 +222,23 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
     if step.get("opens_dialog"):
         state["form_dialog"] = top_dialog(page)
     if step.get("without_buttons"):
-        if any(visible(scope_of(page).get_by_role("button", name=names_pattern(n))) for n in step["names"]):
+        if holds_document(page) or any(visible(scope_of(page).get_by_role("button", name=names_pattern(n))) for n in step["names"]):
             raise StepFailed("leftover_attachment", "the composer already holds an attachment; remove it first",
                              step=step["id"])
+        # 첨부가 있으면 사진 단추가 사라짐: 빼기 단추 이름을 몰라도 남은 첨부(문서, 카드)를 알아챔
+        attach_names = step.get("needs_buttons", [])
+        if attach_names and not any(visible(scope_of(page).get_by_role("button", name=names_pattern(n))) for n in attach_names):
+            raise StepFailed("leftover_attachment", "the composer already holds an attachment (or its media button was not found); "
+                             "remove it first", step=step["id"])
         return
     if step.get("when_no_editor"):
         show_editor(page, step)
         return
     if action == "remove_card":
-        remove_card(page, step)
+        remove_card(page, step, plan)
         return
     if action == "pick_setting":
-        pick_setting(page, step, values)
+        state.setdefault("current_setting", {})[param] = pick_setting(page, step, values)
         return
     if action == "document":
         attach_document(page, step, plan)
@@ -392,7 +397,7 @@ def mismatches(page, plan: dict) -> list[str]:
     if plan.get("document") and not document_shown(page, plan):
         wrong.append("document")
     for step in plan["steps"]:
-        if step["do"] == "remove_card" and "link_preview" in plan["values"] and card_buttons(page, step["names"]):
+        if step["do"] == "remove_card" and "link_preview" in plan["values"] and is_card_shown(page, step["names"], plan):
             wrong.append("link_preview")
         if step["do"] == "pick_setting" and checked_setting(page, step) != plan["values"][step["param"]]:
             wrong.append(step["param"])
@@ -523,6 +528,7 @@ def fill(page, plan: dict) -> dict:
     return {"ok": True, "step_seconds": step_seconds, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}), "before": state.get("before", {}),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
             **({"audience": audience} if audience else {}),
+            **({"current_setting": state["current_setting"]} if state.get("current_setting") else {}),
             **({"link_card": card} if card else {}),
             **({"link_card_text": link_card_text(page, plan)} if card == "attached" else {}),
             **({"picture_order": plan["order_read"], "pictures": len(plan["images"])} if plan.get("images") else {}),
