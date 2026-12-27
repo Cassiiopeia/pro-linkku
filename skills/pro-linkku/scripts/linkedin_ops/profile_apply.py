@@ -106,9 +106,9 @@ AS_LINKEDIN_HAS_IT = "not chosen: stays as LinkedIn has it"
 
 
 def _shown(entry: dict) -> dict:
-    """승인 화면 값: 파일은 경로 대신 이름과 크기"""
+    """승인 화면 값: 파일은 경로 대신 이름과 크기, 글은 고르지 않은 공개 범위도 표시"""
     values = dict(entry["values"])
-    if entry["action"] == "post":  # 고르지 않은 공개 범위도 승인 화면에 적음
+    if entry["action"] == "post":
         values = {"visibility": AS_LINKEDIN_HAS_IT, "comments": AS_LINKEDIN_HAS_IT, **values}
     if values.get("image"):
         image = Path(values["image"]).expanduser()

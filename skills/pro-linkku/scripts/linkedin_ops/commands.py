@@ -353,7 +353,7 @@ def fill_command(args) -> dict:
     if draft["audience"]:  # 고르지 않은 공개 범위를 화면에서 읽음: 누가 보는지 보여 주고 물음
         after_yes = ("show this preview (it now says who will see the post) and ask; "
                      f"after a yes: submit {draft['id']} --confirm {code}")
-    # 그림을 바꿨거나 공개 범위를 읽어 온 때만 전문을 다시 보여 줌 (그 외는 prepare 의 미리보기와 같음)
+    # 미리보기 전문: prepare 와 달라지는 경우(그림 교체, 화면에서 읽은 공개 범위)에만
     shown = ({"preview": drafts.preview(draft)} if args.pick or args.images or draft["audience"]
              else {"is_same_as_prepared": True})
     return {**result, "draft": draft["id"], **shown, "confirm_code": code,
