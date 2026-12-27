@@ -1,5 +1,5 @@
 {
- "_note": "sections: per thing to enter, the command and when it was last confirmed on the real site (null: not proven). tasks: the command for each way of changing it (null: no command yet); tools/check.py verifies the names",
+ "_note": "sections: per thing to enter, the command and when it was last confirmed on the real site (null: not proven). tasks: the command for each way of changing it (null: no command yet); no_command_yet: every null, so that a new one cannot slip in unnoticed; tools/check.py verifies both and the names",
  "sections": {
   "headline": {"how": "headline-edit", "proven": null},
   "about": {"how": "about-edit", "proven": null},
@@ -39,6 +39,26 @@
     "comment": {"add": "prepare comment", "change": null, "remove": "prepare comment-delete", "reorder": null},
     "reply": {"add": "prepare reply", "change": null, "remove": "prepare comment-delete", "reorder": null},
     "delete_own": {"add": null, "change": null, "remove": "prepare post-delete", "reorder": null}
+  },
+  "no_command_yet": {
+    "headline": ["add", "remove", "reorder"],
+    "about": ["reorder"],
+    "photo": ["remove", "reorder"],
+    "banner": ["remove", "reorder"],
+    "featured": ["reorder"],
+    "experience": ["reorder"],
+    "projects": ["reorder"],
+    "skills": ["reorder"],
+    "education": ["reorder"],
+    "certifications": ["reorder"],
+    "awards": ["reorder"],
+    "languages": ["reorder"],
+    "custom_url": ["add", "change", "remove", "reorder"],
+    "post": ["change", "remove", "reorder"],
+    "post_edit": ["add", "remove", "reorder"],
+    "comment": ["change", "reorder"],
+    "reply": ["change", "reorder"],
+    "delete_own": ["add", "change", "reorder"]
   },
   "reading": {
     "own entries": "read",
