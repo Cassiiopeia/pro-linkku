@@ -1,7 +1,18 @@
 # Changelog
 
-**Current version:** 0.21.3  
-**Last updated:** 2026-12-27T09:22:05Z  
+**Current version:** 0.21.4  
+**Last updated:** 2026-12-28T00:45:12Z  
+
+---
+
+## [0.21.4] - 2026-12-28
+
+**PR:** #454  
+
+**Other**
+- banner: feat: change the banners by what the person said and remember the taste
+- bump actions/upload-pages-artifact from 3 to 5
+- bump actions/configure-pages from 5 to 6
 
 ---
 
