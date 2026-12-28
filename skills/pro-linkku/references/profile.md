@@ -35,6 +35,14 @@ voice memory on real edits. Say so to the user before the first real apply, and 
 `brag_plan` in a plan file always brings the award or certificate entry with the post. If the user wants only the post, use
 `{"entries":[{"action":"post","values":{"text":"..."}}]}`.
 
+## Changing a banner
+The person says it in their own words; you turn it into `banner change` (keys: `actions.md`). It works on the banners shown last.
+- Keep only what they said they like. Not said and not clear: ask one question ("색만 바꿀까요, 글도 바꿀까요?"). Something in both `keep` and `set` is refused.
+- Only about the look ("촌스러워", "calmer"): no `set`, `feel` if they named one. They get three clearly different ones, and the colour they turned down does not come back while others are left.
+- Colour and layout liked, words or project new: `keep` both, `set` the new part. They get one banner in the same look. New words follow the same rules as the first ones.
+- The short line is only in the layout of A and their screenshot only in C: keeping both is refused with the reason, so ask which matters more.
+- Show the previews again. When they choose: `banner pick --name <name>`. The next `banner directions`, also for another project, starts from that look and says so (`is_from_taste`); tell them in one line, and `banner taste --forget` when they want to start fresh.
+
 ## Featured and the whole set: one picture first
 `featured preview --input set.json` with `{"cards":[{"title","description","link","picture"?}], "banner":{"image"}?, "headline"?, "about"?}`
 (cards in row order, left first; `name` and `line` per card set what a made card says).

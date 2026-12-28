@@ -323,7 +323,10 @@ def build(spec: dict, out_path: str | None, rules: dict | None = None) -> dict:
 
 
 def banner_command(args) -> dict:
-    """banner check|render|directions|tiles: the spec JSON in; checks and PNGs out (banner 1584x396, Featured tiles 1200x627)"""
+    """banner check|render|directions|change|tiles: the spec JSON in; checks and PNGs out (banner 1584x396, Featured tiles 1200x627)"""
+    if args.action in ("pick", "taste"):
+        from linkedin_ops import banner_taste
+        return banner_taste.pick(args.name) if args.action == "pick" else banner_taste.show(args.forget)
     raw = read_input(args.input)
     if args.action == "tiles":
         from linkedin_ops import banner_tiles
@@ -333,4 +336,9 @@ def banner_command(args) -> dict:
         if not args.out:
             return {"ok": False, "code": "bad_args", "error": "directions needs --out FOLDER", "next": "banner directions --input - --out banners"}
         return banner_directions.build(json.loads(raw), args.out)
+    if args.action == "change":
+        from linkedin_ops import banner_taste
+        if not args.out:
+            return {"ok": False, "code": "bad_args", "error": "change needs --out FOLDER", "next": "banner change --input - --out banners"}
+        return banner_taste.change(json.loads(raw), args.out)
     return build(json.loads(raw), args.out if args.action == "render" else None)

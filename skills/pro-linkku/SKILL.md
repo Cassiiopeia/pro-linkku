@@ -62,6 +62,7 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 | Publish or change one thing | `prepare <action> --input -` > show preview, one yes > `fill <draft>` > `submit <draft> --confirm <code>` | `references/actions.md` |
 | Headline and About, or a post together with its award | `profile apply --plan FILE` > `profile apply --confirm CODE` | `references/profile.md` |
 | A failure `code` you do not know how to answer | follow `next` | `references/failures.md` |
+| "Ugly", "calmer", "keep the words" about a banner | `banner change --input - --out folder` > show the previews > `banner pick --name <name>` | `references/profile.md` |
 | What the user changed in your drafts | `memory learn` | `references/memory.md` |
 | A test on the real account | `realtest status` | `references/testing.md` |
 

@@ -5,10 +5,11 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from linkedin_ops import banner, banner_tiles
+from linkedin_ops import banner, banner_taste, banner_tiles
 
 WHAT = {"A": "words on one calm colour, large, centre right", "B": "calm light ground, the photo carries the person",
         "C": "one or two rows of their own app screen under the words"}
+LETTERS = "ABC"
 SUGGESTED_BECAUSE = {"C": "because it shows what they made (their own screenshot)", "A": "because there is no screenshot and the words read largest",
                      "B": "because it is the one the words fit in"}
 PHONE_SCALE_WIDTH = 375
@@ -53,17 +54,27 @@ def _reason(result: dict, smallest: int | None) -> str:
 
 
 def build(spec: dict, folder: str) -> dict:
+    """Three looks to choose from; once the person's taste is known, it starts from that"""
+    looks, is_from_taste = banner_taste.first_looks(spec, banner.load_rules())
+    result = draw_looks(spec, looks, folder, None if is_from_taste else [look["layout"] for look in looks])
+    if is_from_taste and result["ok"]:
+        result.update(is_from_taste=True, summary=result["summary"] + "; started from what they liked before (`banner taste` shows it)")
+    return result
+
+
+def draw_looks(spec: dict, looks: list[dict], folder: str, names: list[str] | None = None) -> dict:
     """Nothing is saved to LinkedIn: the person picks one of the answered files first.
     A file already in the folder is written over only by a picture drawn now, after a dated copy of it is kept"""
     rules = banner.load_rules()
     out = Path(folder).expanduser()
     out.mkdir(parents=True, exist_ok=True)
-    options, left_out = [], []
-    for name, direction in rules["directions"].items():
+    options, left_out, shown = [], [], []
+    for name, look in zip(names or LETTERS, looks):
+        layout, direction = look["layout"], rules["directions"][look["layout"]]
         if direction["template"] == "proof" and not spec.get("proof_image"):
             left_out.append(f"{name}: needs proof_image (the user's own screenshot)")
             continue
-        made = {**spec, "template": direction["template"], "ground_color": direction["ground_color"]}
+        made = {**spec, "template": direction["template"], "ground_color": look["ground_color"]}
         if not direction.get("has_line"):
             made.pop("line", None)
         png = out / f"banner-{name}.png"
@@ -79,14 +90,20 @@ def build(spec: dict, folder: str) -> dict:
             is_previewed = banner_tiles.draw(page, preview, SHEET_WIDTH, SHEET_HEIGHT, work)
         finally:
             shutil.rmtree(work, ignore_errors=True)
-        options.append({"name": name, "what": WHAT[name], "png": str(png), "preview": str(preview) if is_previewed else None})
-    drawn = [option["name"] for option in options]
-    suggested = next((name for name in ("C", "A") if name in drawn), drawn[0] if drawn else None)
-    why = f"suggested: {suggested}, {SUGGESTED_BECAUSE[suggested]}" if suggested else ""
+        options.append({"name": name, "what": WHAT[layout], "layout": layout, "color": look["color"],
+                        "png": str(png), "preview": str(preview) if is_previewed else None})
+        shown.append({"name": name, "layout": layout, "color": look["color"]})
+    if shown:
+        banner_taste.remember_shown(spec, shown)
+    by_layout = {option["layout"]: option["name"] for option in reversed(options)}
+    layout = next((layout for layout in ("C", "A", "B") if layout in by_layout), None)
+    suggested = by_layout.get(layout) if len(options) > 1 or names else None
+    why = f"suggested: {suggested}, {SUGGESTED_BECAUSE[layout]}" if suggested else ""
     # 빠진 선택지는 조용히 넘기지 않음: 요약에 까닭까지
     not_drawn = "".join(f"; not drawn, tell the person: {reason}" for reason in left_out)
     return {"ok": bool(options), "code": "ok" if options else "no_direction_fits", "options": options, "left_out": left_out,
             "suggested": suggested, "why_suggested": why,
             "summary": f"{len(options)} banner directions drawn; nothing is saved to LinkedIn" + (f"; {why}" if why else "") + not_drawn,
-            "next": "show each preview and let the person pick one; after the pick and a yes: profile set with that banner-<name>.png"
+            "next": "show each preview and let the person pick one; they want it different: `banner change`; after the pick: "
+                    "`banner pick --name <name>`, then, after a yes, profile set with that banner-<name>.png"
                     if options else "shorten the text, then run it again"}

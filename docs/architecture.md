@@ -43,6 +43,7 @@ the package.
 | `work/projects/` | GitHub project facts and ranking |
 | `work/audience/` | counts and features from the feed, only when switched on; no text, no names |
 | `work/memory.json` | lessons from the person's own edits |
+| `work/banner-taste.json` | the banners shown last, liked and turned-down colours, and what the person said about them |
 | `work/submits.json`, `work/page-loads.json`, `work/paused-until.json` | pacing |
 | `work/worked.json`, `work/overrides.json` | what last worked on this computer, local label fixes |
 
