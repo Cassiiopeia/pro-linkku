@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkku" / "scripts"))
-from linkedin_ops import approvals, history, limits, load_guard, store  # noqa: E402
+from linkedin_ops import approvals, browser, history, limits, load_guard, store  # noqa: E402
 
 
 class ApprovalsTest(unittest.TestCase):
@@ -54,6 +54,21 @@ class ApprovalsTest(unittest.TestCase):
             states, problems = limits.read({"limits": {"daily_limit": 5000}})
             self.assertEqual((10, 1), (states["daily_limit"]["value"], len(problems)))
 
+
+class SiteCheckKeepsThePageLimit(unittest.TestCase):
+    def test_the_check_stops_before_the_page_that_would_pass_the_ceiling(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKKU_HOME": home}):
+            engine = browser._engine()
+            engine.update(check_login=lambda page: None, find_one=lambda page, step, wait: None,
+                          form_address=lambda plan, url: url)
+            load_guard.record_loads(load_guard.daily_ceiling() - 2)
+            opened = []
+            page = SimpleNamespace(goto=lambda url, **kwargs: opened.append(url))
+            plan = {"load_refusal": lambda: load_guard.refusal(loads_now=len(opened)),
+                    "checks": [{"action": name, "url": f"/{name}", "step": {}} for name in "abcde"]}
+            answer = engine["probe"](page, plan)
+            self.assertEqual(opened, ["/a", "/b"])
+            self.assertEqual((answer["ok"], answer["code"], answer["not_checked"]), (False, "page_load_ceiling", ["c", "d", "e"]))
 
 if __name__ == "__main__":
     unittest.main()

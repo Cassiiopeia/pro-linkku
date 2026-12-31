@@ -174,7 +174,11 @@ def read_notifications(page, plan: dict) -> dict:
 def probe(page, plan: dict) -> dict:
     """Open each page and look for its first control without pressing anything"""
     rows = []
-    for check in plan["checks"]:
+    for number, check in enumerate(plan["checks"]):
+        # 화면마다 열기 전 상한 확인 (하루 상한, 제한 실행 상한)
+        refused = plan["load_refusal"]()
+        if refused:
+            return {**refused, "checks": rows, "not_checked": [left["action"] for left in plan["checks"][number:]]}
         page.goto(form_address(plan, check["url"]), wait_until="domcontentloaded")
         check_login(page)
         if check.get("is_form"):  # 양식: 주소가 열리고 칸이 보이는지만 (아무것도 누르지 않음)
