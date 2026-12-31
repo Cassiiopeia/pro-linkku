@@ -95,7 +95,8 @@ def later_items(rows: list[dict]) -> list[dict]:
     return [{"id": r["id"], "title": r["title"], "kind": kind_of(r), "since": r.get("later_since", ""),
              "reason": r.get("later_reason", ""), "missing": r.get("later_missing", ""),
              "new_facts": r.get("later_new_facts", []),
-             "text": r.get("later_text", ""), "image": r.get("later_image", "")} for r in rows if r.get("status") == "later"]
+             "text": r.get("later_text", ""), "image": r.get("later_image", ""),
+             **({"images": r["later_images"]} if r.get("later_images") else {})} for r in rows if r.get("status") == "later"]
 
 
 def returning_later(rows: list[dict], today: dt.date | None = None) -> dict | None:

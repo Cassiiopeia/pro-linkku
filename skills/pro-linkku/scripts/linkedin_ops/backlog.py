@@ -8,7 +8,7 @@ from pathlib import Path
 
 from linkedin_ops import audience, drafts, sources, store
 
-LATER_FIELDS = ("later_since", "later_reason", "later_missing", "later_new_facts", "later_text", "later_image")
+LATER_FIELDS = ("later_since", "later_reason", "later_missing", "later_new_facts", "later_text", "later_image", "later_images")
 STATUSES = ("idea", "draft", "ready", "posted", "skipped", "later")  # later: 지금은 안 쓰고 나중에 꺼냄
 SOURCE_WEIGHT = {"told": 5, "github": 2, "notes": 2, "session": 1}
 COMPANY_CHECK = ["company and team names", "internal host, service and repository names", "customer information",
@@ -111,13 +111,19 @@ def kept_draft(topic_id: str, draft_id: str) -> dict:
     """미뤄 둔 글의 본문과 그림 사본: 임시 폴더나 초안 정리와 무관하게 남음"""
     draft = drafts.load(draft_id)
     kept = {"later_text": draft["values"].get("text", "")}
-    if draft.get("image"):
-        folder = store.work_folder() / "later"
-        folder.mkdir(parents=True, exist_ok=True)
-        target = folder / (topic_id + Path(draft["image"]).suffix)
-        shutil.copyfile(draft["image"], target)
-        kept["later_image"] = str(target)
-    return kept
+    sources_in_order = draft.get("images") or ([draft["image"]] if draft.get("image") else [])
+    if not sources_in_order:
+        return kept
+    folder = store.work_folder() / "later"
+    folder.mkdir(parents=True, exist_ok=True)
+    targets = []
+    for number, source in enumerate(sources_in_order, 1):
+        ordinal = f"-{number}" if len(sources_in_order) > 1 else ""
+        target = folder / (topic_id + ordinal + Path(source).suffix)
+        shutil.copyfile(source, target)
+        targets.append(str(target))
+    # 이전 사본의 목록이 남지 않게 항상 함께 기록
+    return {**kept, "later_image": targets[0], "later_images": targets if len(targets) > 1 else []}
 
 
 def make_series(name: str, ids: list[str]) -> list[dict]:
