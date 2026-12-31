@@ -1,7 +1,18 @@
 # Changelog
 
-**Current version:** 0.21.4  
-**Last updated:** 2026-12-28T00:45:12Z  
+**Current version:** 0.21.5  
+**Last updated:** 2026-12-31T02:07:57Z  
+
+---
+
+## [0.21.5] - 2026-12-31
+
+**PR:** #462  
+
+**Bug fixes**
+- A post with one picture given as `images` (or picked) now gets through to publishing instead of stopping with an error
+- A draft with several pictures put aside for later keeps all of them, in order
+- `doctor --site` now stops at the daily page limit and the limit of a capped run, and says what was not checked
 
 ---
 
