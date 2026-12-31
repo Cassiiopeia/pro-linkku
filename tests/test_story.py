@@ -126,6 +126,13 @@ class PutAsideTest(unittest.TestCase):
             row = {"id": "topic", "title": "made up", "status": "later", "category": "project", **kept}
             item = post_kinds.later_items([row])[0]
             self.assertEqual([Path(p).read_bytes() for p in item["images"]], [p.read_bytes() for p in pictures])
+            # put aside again with a draft that has no picture: none of the earlier ones stays
+            self.kept = {"backlog": {"topic": row}}
+            with mock.patch.object(backlog, "load", lambda name, default: self.kept.get(name, default)), \
+                    mock.patch.object(backlog, "save", lambda name, data: self.kept.update({name: data})), \
+                    mock.patch.object(backlog.drafts, "load", lambda draft_id: {"values": {"text": "new"}}):
+                again = post_kinds.later_items([backlog.change("topic", status="later", **backlog.kept_draft("topic", "d2"))])[0]
+            self.assertEqual((again["text"], again["image"], again.get("images")), ("new", "", None))
 
 if __name__ == "__main__":
     unittest.main()

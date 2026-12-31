@@ -94,6 +94,10 @@ def change(topic_id: str, **values) -> dict:
         raise store.SettingError(f"no topic {topic_id!r}")
     if values.get("status") and values["status"] not in STATUSES:
         raise store.SettingError("status must be one of " + ", ".join(STATUSES))
+    # 초안을 새로 보관할 때 (later_images 있음) 이전 초안의 본문, 그림은 남기지 않음
+    if "later_images" in values:
+        for field in ("later_text", "later_image", "later_images"):
+            backlog[topic_id].pop(field, None)
     backlog[topic_id].update({k: v for k, v in values.items() if v not in (None, "")})
     if values.get("status") == "posted":
         backlog[topic_id]["posted_at"] = dt.date.today().isoformat()  # 글 올린 날: 제안 침묵 기간 계산용
@@ -110,7 +114,7 @@ def change(topic_id: str, **values) -> dict:
 def kept_draft(topic_id: str, draft_id: str) -> dict:
     """미뤄 둔 글의 본문과 그림 사본: 임시 폴더나 초안 정리와 무관하게 남음"""
     draft = drafts.load(draft_id)
-    kept = {"later_text": draft["values"].get("text", "")}
+    kept = {"later_text": draft["values"].get("text", ""), "later_images": []}
     sources_in_order = draft.get("images") or ([draft["image"]] if draft.get("image") else [])
     if not sources_in_order:
         return kept
@@ -122,7 +126,6 @@ def kept_draft(topic_id: str, draft_id: str) -> dict:
         target = folder / (topic_id + ordinal + Path(source).suffix)
         shutil.copyfile(source, target)
         targets.append(str(target))
-    # 이전 사본의 목록이 남지 않게 항상 함께 기록
     return {**kept, "later_image": targets[0], "later_images": targets if len(targets) > 1 else []}
 
 
