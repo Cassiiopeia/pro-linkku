@@ -155,7 +155,8 @@ def site_check() -> dict:
     with store.single_action_lock():
         result = browser.run_engine({"mode": "probe", "checks": checks, "expected_account": account}, timeout=PROBE_RUN_TIMEOUT_SECONDS)
     if not result.get("ok"):
-        return result
+        # 상한에서 멈춘 점검: 원래 보지 않는 양식도 함께 알림
+        return {**result, "not_checked": [*not_checked, *result["not_checked"]]} if "not_checked" in result else result
     broken = [row["action"] for row in result["checks"] if not row["ok"]]
     if broken:
         return {"ok": False, "code": "selector_drift", "checks": result["checks"], "not_checked": not_checked,
