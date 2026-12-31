@@ -8,7 +8,7 @@ from pathlib import Path
 
 from linkedin_ops import audience, drafts, sources, store
 
-LATER_FIELDS = ("later_since", "later_reason", "later_missing", "later_new_facts", "later_text", "later_image")
+LATER_FIELDS = ("later_since", "later_reason", "later_missing", "later_new_facts", "later_text", "later_image", "later_images")
 STATUSES = ("idea", "draft", "ready", "posted", "skipped", "later")  # later: 지금은 안 쓰고 나중에 꺼냄
 SOURCE_WEIGHT = {"told": 5, "github": 2, "notes": 2, "session": 1}
 COMPANY_CHECK = ["company and team names", "internal host, service and repository names", "customer information",
@@ -94,6 +94,10 @@ def change(topic_id: str, **values) -> dict:
         raise store.SettingError(f"no topic {topic_id!r}")
     if values.get("status") and values["status"] not in STATUSES:
         raise store.SettingError("status must be one of " + ", ".join(STATUSES))
+    # 초안을 새로 보관할 때 (later_images 있음) 이전 초안의 본문, 그림은 남기지 않음
+    if "later_images" in values:
+        for field in ("later_text", "later_image", "later_images"):
+            backlog[topic_id].pop(field, None)
     backlog[topic_id].update({k: v for k, v in values.items() if v not in (None, "")})
     if values.get("status") == "posted":
         backlog[topic_id]["posted_at"] = dt.date.today().isoformat()  # 글 올린 날: 제안 침묵 기간 계산용
@@ -110,14 +114,19 @@ def change(topic_id: str, **values) -> dict:
 def kept_draft(topic_id: str, draft_id: str) -> dict:
     """미뤄 둔 글의 본문과 그림 사본: 임시 폴더나 초안 정리와 무관하게 남음"""
     draft = drafts.load(draft_id)
-    kept = {"later_text": draft["values"].get("text", "")}
-    if draft.get("image"):
-        folder = store.work_folder() / "later"
-        folder.mkdir(parents=True, exist_ok=True)
-        target = folder / (topic_id + Path(draft["image"]).suffix)
-        shutil.copyfile(draft["image"], target)
-        kept["later_image"] = str(target)
-    return kept
+    kept = {"later_text": draft["values"].get("text", ""), "later_images": []}
+    sources_in_order = draft.get("images") or ([draft["image"]] if draft.get("image") else [])
+    if not sources_in_order:
+        return kept
+    folder = store.work_folder() / "later"
+    folder.mkdir(parents=True, exist_ok=True)
+    targets = []
+    for number, source in enumerate(sources_in_order, 1):
+        ordinal = f"-{number}" if len(sources_in_order) > 1 else ""
+        target = folder / (topic_id + ordinal + Path(source).suffix)
+        shutil.copyfile(source, target)
+        targets.append(str(target))
+    return {**kept, "later_image": targets[0], "later_images": targets if len(targets) > 1 else []}
 
 
 def make_series(name: str, ids: list[str]) -> list[dict]:

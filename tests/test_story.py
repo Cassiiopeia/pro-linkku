@@ -1,11 +1,13 @@
 """story: 재료 보관, 빈 곳 질문 1개, 초안 대조 (사람과 가게는 모두 지어낸 것)"""
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkku" / "scripts"))
-from linkedin_ops import backlog, own_voice, store, story  # noqa: E402
+from linkedin_ops import backlog, own_voice, post_kinds, store, story  # noqa: E402
 
 TITLE = "예시 해커톤 회고록"
 ITEMS = [
@@ -109,6 +111,28 @@ class StoryTest(unittest.TestCase):
         self.assertEqual(shown["text"], GOOD_TEXT)
         self.assertEqual(story.command(mock.Mock(action="show", title=TITLE, version=0))["versions_kept"], 2)
 
+
+class PutAsideTest(unittest.TestCase):
+    """A draft put aside for later keeps every picture, in order"""
+
+    def test_all_pictures_of_a_draft_are_kept(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKKU_HOME": home}):
+            pictures = [Path(home) / f"{number}.png" for number in (1, 2, 3)]
+            for picture in pictures:
+                picture.write_bytes(picture.name.encode())
+            draft = {"values": {"text": "hello"}, "image": str(pictures[0]), "images": [str(p) for p in pictures]}
+            with mock.patch.object(backlog.drafts, "load", lambda draft_id: draft):
+                kept = backlog.kept_draft("topic", "d")
+            row = {"id": "topic", "title": "made up", "status": "later", "category": "project", **kept}
+            item = post_kinds.later_items([row])[0]
+            self.assertEqual([Path(p).read_bytes() for p in item["images"]], [p.read_bytes() for p in pictures])
+            # put aside again with a draft that has no picture: none of the earlier ones stays
+            self.kept = {"backlog": {"topic": row}}
+            with mock.patch.object(backlog, "load", lambda name, default: self.kept.get(name, default)), \
+                    mock.patch.object(backlog, "save", lambda name, data: self.kept.update({name: data})), \
+                    mock.patch.object(backlog.drafts, "load", lambda draft_id: {"values": {"text": "new"}}):
+                again = post_kinds.later_items([backlog.change("topic", status="later", **backlog.kept_draft("topic", "d2"))])[0]
+            self.assertEqual((again["text"], again["image"], again.get("images")), ("new", "", None))
 
 if __name__ == "__main__":
     unittest.main()

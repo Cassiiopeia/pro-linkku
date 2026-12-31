@@ -33,7 +33,7 @@
 
 ## Later is a to-do, not a bin
 `topics set --id <id> --status later --reason "<why it waits>" --missing "<what is missing>"` keeps the item, never deletes it. A draft already shown goes with it:
-  add `--draft <draft id>` so its text and picture are kept (`later` then carries `text` and `image`; use them, do not rewrite).
+  add `--draft <draft id>` so its text and picture are kept (`later` then carries `text` and `image`, and `images` in order for a post with several; use them, do not rewrite).
   A draft only shown in the chat has no draft id: keep it with `--text "<the draft>"`.
 - Not the first recommendation right away. It returns as `recommendation.later_item`, one per call and one per talk, when new facts
   for it turn up (a release, a number: `new_facts`, found by `topics refresh`, `projects new` or project work) or after 14 days
