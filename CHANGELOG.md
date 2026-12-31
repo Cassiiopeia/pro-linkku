@@ -1,7 +1,16 @@
 # Changelog
 
-**Current version:** 0.21.5  
-**Last updated:** 2026-12-31T02:07:57Z  
+**Current version:** 0.21.6  
+**Last updated:** 2026-12-31T02:31:12Z  
+
+---
+
+## [0.21.6] - 2026-12-31
+
+**PR:** #465  
+
+**Bug fixes**
+- Antigravity, Cursor and GitHub Copilot users were told to install with `npx skills add`, which is currently blocked by a skills.sh audit. The README and the site now give each tool its own way to install.
 
 ---
 

@@ -41,13 +41,13 @@
 # - The version is always synced automatically to the highest one
 # ===================================================================
 
-version: "0.21.5"
-version_code: 45 # app build number
+version: "0.21.6"
+version_code: 46 # app build number
 project_types: ["node"]   # array of types, first entry is primary, safe to edit by hand
 project_paths:                # project folder per type (relative to the repo root)
   node: "."   # package.json
 metadata:
-  last_updated: "2026-12-31 02:07:57"
+  last_updated: "2026-12-31 02:31:11"
   last_updated_by: "Cassiiopeia"
   default_branch: "main"
   development_branch: "main"
