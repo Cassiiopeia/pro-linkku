@@ -542,7 +542,7 @@ def fill(page, plan: dict) -> dict:
             **({"current_setting": state["current_setting"]} if state.get("current_setting") else {}),
             **({"link_card": card} if card else {}),
             **({"link_card_text": link_card_text(page, plan)} if card == "attached" else {}),
-            **({"picture_order": plan["order_read"], "pictures": len(plan["images"])} if plan.get("images") else {}),
+            **({"picture_order": plan["order_read"], "pictures": len(plan["images"])} if len(plan.get("images") or []) > 1 else {}),
             "screenshot": screenshot(page, plan)}
 
 

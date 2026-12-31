@@ -34,6 +34,23 @@ class DiesAfterThePress(unittest.TestCase):
         self.assertEqual(answer["code"], "entry_unknown")
 
 
+class OnePictureReachesThePress(unittest.TestCase):
+    """One file in `images` (or one picked): the order is not read for it, so fill must not ask for it"""
+
+    def test_fill_answers_for_one_and_for_two_pictures(self):
+        engine = browser._engine()
+        button = mock.Mock(is_enabled=lambda: True)
+        engine.update(check_login=lambda page: None, check_language=lambda page: None, mismatches=lambda page, plan: [],
+                      final_button=lambda page, plan: (button, "Post"), kept_audience=lambda page, plan: None,
+                      link_card_state=lambda page, plan: None, kept_fields=lambda plan: [], screenshot=lambda page, plan: None,
+                      attached_count=lambda page: 1)
+        page = mock.Mock(url="https://www.linkedin.com/feed/")
+        plan = {"base": "https://www.linkedin.com", "url": "/feed/", "steps": [], "final": {}, "stamp": "s", "image": "a.png"}
+        self.assertNotIn("picture_order", engine["fill"](page, {**plan, "images": ["a.png"]}))
+        answer = engine["fill"](page, {**plan, "images": ["a.png", "b.png"], "order_read": "same"})
+        self.assertEqual((answer["picture_order"], answer["pictures"]), ("same", 2))
+
+
 class OnlyAfterAYes(unittest.TestCase):
     def test_resume_needs_a_yes_and_a_yes_reaches_the_form(self):
         def engine(plan, timeout=120):
