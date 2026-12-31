@@ -34,11 +34,28 @@ codex plugin marketplace add Cassiiopeia/pro-linkku
 codex plugin add pro-linkku@pro-linkku-marketplace
 ```
 
-그 밖의 에이전트(Cursor, Copilot, Antigravity 등):
+GitHub Copilot CLI:
 
 ```bash
-npx skills add Cassiiopeia/pro-linkku -g
+copilot plugin marketplace add Cassiiopeia/pro-linkku
+copilot plugin install pro-linkku@pro-linkku-marketplace
 ```
+
+Antigravity CLI:
+
+```bash
+agy plugin install https://github.com/Cassiiopeia/pro-linkku
+```
+
+Cursor:
+
+```bash
+git clone --depth 1 https://github.com/Cassiiopeia/pro-linkku ~/.pro-linkku-source
+mkdir -p ~/.cursor/skills
+cp -R ~/.pro-linkku-source/skills/pro-linkku ~/.cursor/skills/
+```
+
+그 밖의 에이전트는 아래 표의 전용 명령을 씁니다. 두 번째 방법은 `npx skills add Cassiiopeia/pro-linkku -g` 이며, 지금은 skills.sh 감사 문제로 막힐 수 있습니다.
 
 설치했으면 에이전트에게 한 마디 하세요. 나머지 준비는 에이전트가 하고, 로그인만 해 주시면 됩니다.
 
@@ -57,8 +74,10 @@ npx skills add Cassiiopeia/pro-linkku -g
 | pi | `pi install git:github.com/Cassiiopeia/pro-linkku` | `pi update --extensions` |
 | Qwen Code | `qwen extensions install Cassiiopeia/pro-linkku:pro-linkku` | `qwen extensions update pro-linkku` |
 | Gemini CLI | `gemini extensions install https://github.com/Cassiiopeia/pro-linkku` | `gemini extensions update pro-linkku` |
-| Antigravity | `npx skills add Cassiiopeia/pro-linkku -g -a antigravity` | `npx skills update -g` |
-| Cursor, GitHub Copilot 등 | `npx skills add Cassiiopeia/pro-linkku -g -a cursor` (또는 `-a github-copilot` 등) | `npx skills update -g` |
+| Antigravity | `agy plugin install https://github.com/Cassiiopeia/pro-linkku` | 설치 명령 다시 실행 |
+| GitHub Copilot CLI | `copilot plugin marketplace add Cassiiopeia/pro-linkku`<br>`copilot plugin install pro-linkku@pro-linkku-marketplace` | `copilot plugin update pro-linkku@pro-linkku-marketplace` |
+| Cursor | `git clone --depth 1 https://github.com/Cassiiopeia/pro-linkku ~/.pro-linkku-source`<br>`mkdir -p ~/.cursor/skills`<br>`cp -R ~/.pro-linkku-source/skills/pro-linkku ~/.cursor/skills/` | `git -C ~/.pro-linkku-source pull` 뒤 `cp` 줄 다시 실행 |
+| 그 밖의 도구: `npx skills` (지금 막힐 수 있음) | `npx skills add Cassiiopeia/pro-linkku -g -a <agent>` | `npx skills update -g` |
 | Claude 앱 (계정 플러그인) | Customize > Plugins > Add > Add marketplace에서 `Cassiiopeia/pro-linkku` 입력 후 `pro-linkku` 추가 | Check for updates, 또는 Sync automatically 켜기 |
 
 </details>
