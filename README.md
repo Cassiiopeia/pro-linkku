@@ -35,11 +35,28 @@ codex plugin marketplace add Cassiiopeia/pro-linkku
 codex plugin add pro-linkku@pro-linkku-marketplace
 ```
 
-Any other agent (Cursor, Copilot, Antigravity and more):
+GitHub Copilot CLI:
 
 ```bash
-npx skills add Cassiiopeia/pro-linkku -g
+copilot plugin marketplace add Cassiiopeia/pro-linkku
+copilot plugin install pro-linkku@pro-linkku-marketplace
 ```
+
+Antigravity CLI:
+
+```bash
+agy plugin install https://github.com/Cassiiopeia/pro-linkku
+```
+
+Cursor:
+
+```bash
+git clone --depth 1 https://github.com/Cassiiopeia/pro-linkku ~/.pro-linkku-source
+mkdir -p ~/.cursor/skills
+cp -R ~/.pro-linkku-source/skills/pro-linkku ~/.cursor/skills/
+```
+
+More agents, each with its own command, are in the table below. A second way is `npx skills add Cassiiopeia/pro-linkku -g`; it may be blocked right now by a skills.sh security audit.
 
 Then say one sentence to your agent. It sets up the rest and tells you the one thing only you can do: sign in.
 
@@ -58,8 +75,10 @@ Every way installs the same `skills/pro-linkku`. Installed with `npx skills`? Up
 | pi | `pi install git:github.com/Cassiiopeia/pro-linkku` | `pi update --extensions` |
 | Qwen Code | `qwen extensions install Cassiiopeia/pro-linkku:pro-linkku` | `qwen extensions update pro-linkku` |
 | Gemini CLI | `gemini extensions install https://github.com/Cassiiopeia/pro-linkku` | `gemini extensions update pro-linkku` |
-| Antigravity | `npx skills add Cassiiopeia/pro-linkku -g -a antigravity` | `npx skills update -g` |
-| Cursor, GitHub Copilot and others | `npx skills add Cassiiopeia/pro-linkku -g -a cursor` (or `-a github-copilot`, ...) | `npx skills update -g` |
+| Antigravity | `agy plugin install https://github.com/Cassiiopeia/pro-linkku` | run the install command again |
+| GitHub Copilot CLI | `copilot plugin marketplace add Cassiiopeia/pro-linkku`<br>`copilot plugin install pro-linkku@pro-linkku-marketplace` | `copilot plugin update pro-linkku@pro-linkku-marketplace` |
+| Cursor | `git clone --depth 1 https://github.com/Cassiiopeia/pro-linkku ~/.pro-linkku-source`<br>`mkdir -p ~/.cursor/skills`<br>`cp -R ~/.pro-linkku-source/skills/pro-linkku ~/.cursor/skills/` | `git -C ~/.pro-linkku-source pull`, then the `cp` line again |
+| Others, through `npx skills` (may be blocked right now) | `npx skills add Cassiiopeia/pro-linkku -g -a <agent>` | `npx skills update -g` |
 | Claude app (account plugins) | Customize > Plugins > Add > Add marketplace, enter `Cassiiopeia/pro-linkku`, add `pro-linkku` | Check for updates, or turn on Sync automatically |
 
 </details>

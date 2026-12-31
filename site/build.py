@@ -17,15 +17,15 @@ SITE_URL = "https://cassiiopeia.github.io/pro-linkku/"
 # 검색엔진에 알리는 주소: 영어는 폴더 주소, 한국어는 ko.html
 PAGE_URLS = {"en": SITE_URL, "ko": f"{SITE_URL}ko.html"}
 # 에이전트별 설치 명령: README.md 의 Install 표와 같은 명령
-SKILLS_ADD = "npx skills add Cassiiopeia/pro-linkku -g -a"
 AGENT_INSTALLS = (
     ("Claude Code", "claude plugin marketplace add Cassiiopeia/pro-linkku\n"
                     "claude plugin install pro-linkku@pro-linkku-marketplace --scope user"),
     ("Codex", "codex plugin marketplace add Cassiiopeia/pro-linkku\ncodex plugin add pro-linkku@pro-linkku-marketplace"),
-    ("Antigravity", f"{SKILLS_ADD} antigravity"),
+    ("Antigravity", "agy plugin install https://github.com/Cassiiopeia/pro-linkku"),
     ("Gemini CLI", "gemini extensions install https://github.com/Cassiiopeia/pro-linkku"),
-    ("Cursor", f"{SKILLS_ADD} cursor"),
-    ("GitHub Copilot", f"{SKILLS_ADD} github-copilot"),
+    ("Cursor", "git clone --depth 1 https://github.com/Cassiiopeia/pro-linkku ~/.pro-linkku-source\n"
+               "mkdir -p ~/.cursor/skills\ncp -R ~/.pro-linkku-source/skills/pro-linkku ~/.cursor/skills/"),
+    ("GitHub Copilot", "copilot plugin marketplace add Cassiiopeia/pro-linkku\ncopilot plugin install pro-linkku@pro-linkku-marketplace"),
     ("omp", "omp plugin marketplace add Cassiiopeia/pro-linkku\nomp plugin install pro-linkku@pro-linkku-marketplace"),
     ("pi", "pi install git:github.com/Cassiiopeia/pro-linkku"),
     ("Qwen Code", "qwen extensions install Cassiiopeia/pro-linkku:pro-linkku"),
