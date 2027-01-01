@@ -104,6 +104,15 @@ def pacing_refusal(settings: dict, is_local_site: bool, now: float | None = None
     return None
 
 
+def wait_out_gap(settings: dict, is_local_site: bool, cap_seconds: int) -> dict | None:
+    """Waits when the gap after the last change is nearly over; the gap itself and the daily limit stay. Else the refusal"""
+    refusal = pacing_refusal(settings, is_local_site)
+    if refusal and refusal["code"] == "too_soon" and refusal["wait_seconds"] <= cap_seconds:
+        time.sleep(refusal["wait_seconds"] + 1)
+        return None
+    return refusal
+
+
 def record_submit(now: float | None = None) -> None:
     """Called before the click, so a crash during it still counts"""
     now = time.time() if now is None else now

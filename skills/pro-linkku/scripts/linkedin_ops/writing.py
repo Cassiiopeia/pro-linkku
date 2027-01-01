@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import re
 
-from linkedin_ops import natural, paths, settings_table, store
+from linkedin_ops import natural, paths, post_links, settings_table, store
+
+POST_CHARACTERS = 300  # 이보다 길면 댓글이 아니라 글의 규칙으로 봄
 
 # Phrases that read as machine-written or as advertising, in the two supported languages
 STOCK_PHRASES = ["delve", "game-changer", "game changer", "unlock", "leverage", "seamless", "cutting-edge",
@@ -51,10 +53,11 @@ def check(text: str, banned: list[str] | None = None, said: str = "") -> list[di
         flags.append(("many_emoji", "more than six"))
     if len(re.findall(r"#\w+", text)) > 10:
         flags.append(("many_hashtags", "keep ten or fewer"))
+    flags += [("command_with_link", post_links.COMMAND_NOTE.format(line=line)) for line in post_links.commands_with_links(text)]
     if len(text) > 2600:
         flags.append(("long", f"{len(text)} characters"))
     first = lines[0] if lines else ""
     if len(first) > 150:
         flags.append(("slow_hook", "the first line is cut at 'see more'"))
-    flags += [(problem["check"], problem["detail"]) for problem in natural.check(text, said, "comment")]
+    flags += [(problem["check"], problem["detail"]) for problem in natural.check(text, said, "post" if len(text) >= POST_CHARACTERS else "comment")]
     return [{"rule": rule, "found": found} for rule, found in flags]

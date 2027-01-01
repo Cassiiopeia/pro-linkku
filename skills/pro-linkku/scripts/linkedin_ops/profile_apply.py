@@ -147,11 +147,7 @@ def _wait_for_pace() -> dict | None:
     """Real site: wait out the gap between two final presses; stop for the day at the daily limit"""
     if recipes.is_local_site():
         return None
-    refusal = history.pacing_refusal(store.settings(), False)
-    if refusal and refusal["code"] == "too_soon" and refusal["wait_seconds"] <= PACE_WAIT_CAP_SECONDS:
-        time.sleep(refusal["wait_seconds"] + 1)
-        return None
-    return refusal
+    return history.wait_out_gap(store.settings(), False, PACE_WAIT_CAP_SECONDS)
 
 
 # 버튼을 누르기 전에 거절된 경우 (다시 시도 가능)
