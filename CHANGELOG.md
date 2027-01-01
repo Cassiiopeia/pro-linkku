@@ -1,7 +1,24 @@
 # Changelog
 
-**Current version:** 0.21.6  
-**Last updated:** 2026-12-31T02:31:12Z  
+**Current version:** 0.21.7  
+**Last updated:** 2027-01-01T19:53:29Z  
+
+---
+
+## [0.21.7] - 2027-01-01
+
+**PR:** #469  
+
+**Bug fixes**
+- A command with an address in it (`pi install git:github.com/...`) is named before you publish: LinkedIn shortens the address and the command can no longer be copied.
+- When the published post differs from the approved one, the answer names the lines.
+- A short pause between two changes is waited out instead of handed back to you, and a post window that opens late gets a second try before anything is entered.
+- Preparing a draft no longer opens a new tab each time.
+- Editing a post with a name such as "llama.cpp의" works again.
+
+**Improvements**
+- The agent says when the LinkedIn window is working by itself and when it is free again.
+- The preview says how several pictures look in the feed.
 
 ---
 
