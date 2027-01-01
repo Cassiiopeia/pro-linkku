@@ -1,37 +1,16 @@
 """First-run environment and small maintenance commands"""
 from __future__ import annotations
 
-import hashlib
 import subprocess
 import sys
 import venv
 from importlib.util import find_spec
-from pathlib import Path
 
 from linkedin_ops import paths, system
 
 INSTALL_TIMEOUT_SECONDS = 900  # 설치 명령 상한 (내려받기 포함)
 PACKAGES = ["playwright>=1.40", "keyring>=24", "Pillow>=10"]
 MODULES = ("playwright", "keyring", "PIL", *system.base_extra_modules())  # 설치할 것을 불러오는 이름
-
-
-def _code_hash(folder: Path) -> str:
-    code = hashlib.sha256()
-    for path in sorted((folder / "scripts").rglob("*.py")):
-        code.update(path.read_bytes().replace(b"\r\n", b"\n"))
-    return code.hexdigest()
-
-
-def other_copies() -> list[dict]:
-    """Other installed copies an agent may load instead of this one; a plugin keeps old versions, only its newest counts"""
-    home, own = Path.home(), Path(__file__).resolve().parents[2]
-    places = [home / ".agents", *home.glob(".claude*"), *home.glob(".codex*")]
-    found = [place / "skills" / "pro-linkku" for place in places]
-    for plugin in home.glob(".claude*/plugins/cache/*/pro-linkku"):
-        versions = sorted(plugin.glob("*/skills/pro-linkku"), key=lambda path: path.stat().st_mtime)
-        found += versions[-1:]
-    copies = {path.resolve() for path in found if (path / "SKILL.md").is_file()} - {own}
-    return [{"folder": str(path), "is_same": _code_hash(path) == _code_hash(own)} for path in sorted(copies)]
 
 
 def missing_modules() -> list[str]:
