@@ -24,3 +24,20 @@ def commands_with_links(text: str) -> list[str]:
 
 COMMAND_NOTE = ("LinkedIn turns the address in this line into a short link, so the published command cannot be copied: {line} "
                 "(say so before the yes; better: a form without a domain such as github:user/repo, a picture of the command, or the link to the page that has it)")
+
+MARKDOWN_MARK = re.compile(r"^\s*(?:```|#{1,4}\s|>\s)|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\(https?://", re.MULTILINE)
+MARKDOWN_NOTE = "LinkedIn has no markdown: readers see the marks themselves ({found}); take them out"
+# "llama.cpp의": 로그인하지 않은 사람의 화면에서는 주소로 읽혀 "llama.xn--cpp-yh0o" 가 됨
+NAME_BEFORE_KOREAN = re.compile(r"(?<![A-Za-z0-9_.@/-])[A-Za-z][A-Za-z0-9_-]*\.[A-Za-z]{2,}[가-힣]+")
+NAME_NOTE = ("a reader who is not signed in may see {found} as broken letters (xn--...): write it so that a space follows the name, "
+             "with a word that reads well there")
+
+
+def notes(text: str) -> list[tuple[str, str]]:
+    """What LinkedIn will show differently from what is written > [(rule, note)]"""
+    found = [("command_with_link", COMMAND_NOTE.format(line=line)) for line in commands_with_links(text)]
+    if mark := MARKDOWN_MARK.search(text):
+        found.append(("markdown", MARKDOWN_NOTE.format(found=mark.group(0).strip())))
+    if names := list(dict.fromkeys(NAME_BEFORE_KOREAN.findall(text))):
+        found.append(("name_breaks_signed_out", NAME_NOTE.format(found=", ".join(names[:3]))))
+    return found

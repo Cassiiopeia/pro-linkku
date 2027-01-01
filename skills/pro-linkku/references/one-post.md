@@ -19,8 +19,14 @@ Their own voice wins over the style rules here.
 
 - `memory recall`, then `voice show`: habits and their own posts in full. Nothing learned: `voice learn` (reads their latest posts, nothing is pressed).
 - Ask once whether they wrote those posts themselves. An agent-written post is not their voice: `voice learn --skip NUMBER`. All of them were: ask for something typed without AI (chat messages with their yes; not what they only pasted). Take words and manner from it, not the chat's length, never its content.
-- Read how they open, joke, thank, close. What they type in this chat is their voice too.
+- Read how they open, joke, thank, close. What they type in this chat is their voice too, without its slang: laughs (ㅋㅋ), swearing and shorthand stay in the chat unless they ask for them in the post.
 - No posts: ask for one text they wrote (`voice learn --input FILE`), else ~습니다 as the base (`korean-voice.md` section 3).
+
+## What they gave you
+
+- A gain stands next to what it is compared with: from what to what, and the percent, both measured the same way ("the plain program 29, now 138 a second"). Never a percent without its base.
+- A pasted internal chat or notice: take only the fact they point at. No names, channels, addresses or anything else from it. The employer is called as they say it ("사내"), never by name, unless they ask for the name.
+- A thing they called slow, good or bad keeps its name: never move the remark to another product because the sentence reads better.
 
 ## Order
 
@@ -82,6 +88,6 @@ Their own voice wins over the style rules here.
 
 1. Picture is its own question, asked before you make any: show two or three small samples (a capture of their page or repository first, then a card or a chart) and make the full set only of the kind they pick. A change to one picture ("make the first one that") leaves the other pictures in: say the whole list back with its count before the yes. A real screen of theirs first ("그 화면을 캡처해 두셨나요?"), else the 1200x627 card: `brag card --input - --out card.png` (`{"card":{...}}`, the whole `card` object from the plan's answer). Several pictures, `visibility`, `comments`: `actions.md`. thought and belief: text only.
 2. `brag preview --input - --out page` (the plan's answer plus `"text"`) writes a Korean page: post, card, profile entry, what "예" does, undo. Show that page, not the JSON. They want only the post: add `"is_post_only": true`.
-3. `prepare post --input -` > show its `preview` exactly > one yes > `fill <draft>` > `submit <draft> --confirm <code>`. `is_same_as_prepared: true`: nothing to show again. `note:` lines in the preview say what was done to a picture (converted, cut in the feed, shown as small tiles) and which command line LinkedIn will break: tell them in plain words before the yes. Say `tell_user` before `fill`, and that the window is free after `submit`. `result_unknown`: never resend, `read posts`.
+3. `prepare post --input -` > show its `preview` exactly, with `feed_picture` (how the feed cuts the text and the pictures) > one yes > `publish <draft> --confirm <code>`. `show_again`: show what it holds now and ask. LinkedIn has no markdown, also no ``` blocks: a command to copy goes on a picture or behind the link. `note:` lines in the preview say what was done to a picture (converted, cut in the feed, shown as small tiles) and which command line LinkedIn will break: tell them in plain words before the yes. Say `tell_user` before `publish`, and that the window is free after it. `result_unknown`: never resend, `read posts`.
 4. After `submit` compare `post_check` yourself; tell them `post_url` and what was checked: "네, 다 됐어요." with the link. Never ask them to check it. At most one next idea.
 5. They want a published post changed: `prepare post-edit` with `replace` (`actions.md`), show only the changed places, one yes. Never delete and post again for a text. **Pictures of a published post cannot be changed**: only when they want other pictures, say that the post has to go and come back, that reactions and comments are lost and that this cannot be undone. Prepare the new post, show its text and every picture, take one yes for both, `fill` the new one once to see that it goes in, and only then delete and publish.
