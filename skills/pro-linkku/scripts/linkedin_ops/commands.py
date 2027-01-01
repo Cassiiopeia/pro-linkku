@@ -149,10 +149,11 @@ def site_check() -> dict:
         checks.append({"action": name, "url": recipe["url"], "step": step})
     forms = {name: section.get("forms") or [] for name, section in form_session.sections()["sections"].items()}
     # 양식 주소는 본인 주소 이름이 있어야 열림
+    text_forms = ("headline-edit", "about-edit")
     if account:
-        checks += [{"action": name, "url": recipes.load(name)["url"], "is_form": True} for name in ("headline-edit", "about-edit")]
+        checks += [{"action": name, "url": recipes.load(name)["url"], "is_form": True} for name in text_forms]
         checks += [{"action": f"form {name}", "url": paths_of[0], "is_form": True} for name, paths_of in forms.items() if paths_of]
-    not_checked = [f"form {name}" for name, paths_of in forms.items() if not paths_of or not account]
+    not_checked = [*([] if account else text_forms), *(f"form {name}" for name, paths_of in forms.items() if not paths_of or not account)]
     with store.single_action_lock():
         result = browser.run_engine({"mode": "probe", "checks": checks, "expected_account": account}, timeout=PROBE_RUN_TIMEOUT_SECONDS)
     if not result.get("ok"):

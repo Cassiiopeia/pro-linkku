@@ -551,7 +551,7 @@ def read_back(page, plan: dict, confirmed: bool, known_ids: set[str] | None = No
     kind = plan["success"]["kind"]
     found: dict = {}
     try:
-        if confirmed and (kind == "new_text" or (kind == "listed" and plan.get("image"))):
+        if confirmed and (is_new_post(plan) or (kind in ("new_text", "listed") and plan.get("image"))):
             state = picture_state(page, plan)
             if plan.get("image"):
                 found["picture"] = state

@@ -123,7 +123,8 @@ def refusal_for(draft: dict) -> dict | None:
             return _fail("realtest_refused", "a test post carries no document")
         approved = state.get("approved", {})
         is_approved_text = _hash(values["text"]) in approved.get("texts", [])
-        if draft.get("image") and draft.get("image_hash") not in approved.get("images", []):
+        files = draft.get("image_hashes") or ([draft["image_hash"]] if draft.get("image") else [])
+        if any(digest not in approved.get("images", []) for digest in files):
             return _fail("realtest_refused", "an image is posted only when its file was named with --allow-image at start")
         if "@" in values["text"] or not (is_approved_text or values["text"].startswith(TEST_TEXT_PREFIX)):
             return _fail("realtest_refused", f"a test post has no mention and starts with {TEST_TEXT_PREFIX!r} "

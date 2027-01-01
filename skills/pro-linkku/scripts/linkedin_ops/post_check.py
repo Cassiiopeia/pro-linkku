@@ -55,7 +55,9 @@ def _order(files: list, sizes: list) -> str:
         with Image.open(name) as picture:
             width, height = ImageOps.exif_transpose(picture).size
         ratios.append(width / height)
-    shown = [width / height for width, height in sizes if height]
+    if not all(height for _, height in sizes):  # 아직 불러오지 못한 그림: 순서를 말할 수 없음
+        return "not_checked"
+    shown = [width / height for width, height in sizes]
     is_same = lambda a, b: abs(a - b) <= RATIO_TOLERANCE * b
     if not shown or len(shown) > len(ratios):
         return "not_checked"

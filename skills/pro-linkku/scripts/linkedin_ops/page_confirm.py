@@ -90,7 +90,7 @@ def picture_state(page, plan: dict) -> str:
             count = rows.first.locator("video").count()
         link = rows.first.locator("a[href*='urn:li:activity:']") if is_post and rows.count() else None
         found = re.search(r"urn:li:activity:(\d+)", link.first.get_attribute("href")) if link and link.count() else None
-        if found:
+        if found and is_new_post(plan):  # 댓글은 첫 줄이 같은 내 다른 글을 가리킬 수 있음
             plan["post_url"] = post_page_url(plan, found.group(1))
         return "seen" if count >= len(plan.get("images") or [1]) else "not_seen"
     finally:
