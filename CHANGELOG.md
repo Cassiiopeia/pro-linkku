@@ -1,7 +1,22 @@
 # Changelog
 
-**Current version:** 0.21.7  
-**Last updated:** 2027-01-01T19:53:29Z  
+**Current version:** 0.21.8  
+**Last updated:** 2027-01-01T20:03:13Z  
+
+---
+
+## [0.21.8] - 2027-01-01
+
+**PR:** #472  
+
+**New**
+- Before you say yes to a post with pictures you see how the feed will show it, on the web and in a narrow window.
+- After your yes the post is filled, compared and published in one step. It stops when anything differs from what you saw.
+- Markdown marks, and names that break for readers who are not signed in, are named before you publish.
+- `doctor` lists other installed copies of Linkku on the computer.
+
+**Improvements**
+- The agent keeps every remark you made, leaves chat slang out of the post and no longer shortens a text on its own.
 
 ---
 
