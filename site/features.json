@@ -698,6 +698,7 @@
     "command:prepare",
     "command:fill",
     "command:submit",
+    "command:publish",
     "command:limit",
     "command:read",
     "command:view",
