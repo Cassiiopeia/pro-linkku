@@ -173,6 +173,10 @@ def read_notifications(page, plan: dict) -> dict:
 
 def probe(page, plan: dict) -> dict:
     """Open each page and look for its first control without pressing anything"""
+    # 저장한 계정이 아니면 양식 주소가 열리지 않아, 사이트가 바뀐 것으로 잘못 읽힘
+    refused = member_refusal(page, plan) if plan.get("expected_account") else None
+    if refused:
+        return refused
     rows = []
     for number, check in enumerate(plan["checks"]):
         # 화면마다 열기 전 상한 확인 (하루 상한, 제한 실행 상한)
@@ -182,9 +186,9 @@ def probe(page, plan: dict) -> dict:
         page.goto(form_address(plan, check["url"]), wait_until="domcontentloaded")
         check_login(page)
         if check.get("is_form"):  # 양식: 주소가 열리고 칸이 보이는지만 (아무것도 누르지 않음)
-            is_open = form_wait_open(page)
+            is_open = form_wait_open(page) and bool(form_fields(page))  # (버튼만 있는 창은 양식이 아님)
             rows.append({"action": check["action"], "ok": is_open,
-                         **({} if is_open else {"code": "form_not_open_yet", "candidates": [b["name"] for b in form_buttons(page)][:20]
+                         **({} if is_open else {"code": "form_not_open_yet", "candidates": form_buttons(page)[:20]
                                                 if form_window(page) is not None else []})})
             continue
         try:

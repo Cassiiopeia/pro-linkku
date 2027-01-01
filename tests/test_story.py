@@ -134,5 +134,18 @@ class PutAsideTest(unittest.TestCase):
                 again = post_kinds.later_items([backlog.change("topic", status="later", **backlog.kept_draft("topic", "d2"))])[0]
             self.assertEqual((again["text"], again["image"], again.get("images")), ("new", "", None))
 
+    def test_a_video_and_a_document_are_kept_as_what_they_are(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKKU_HOME": home}):
+            video, document = Path(home) / "clip.mp4", Path(home) / "slides.pdf"
+            video.write_bytes(b"clip")
+            document.write_bytes(b"slides")
+            for name, draft in (("video", {"values": {"text": "hello"}, "image": str(video), "video": {"seconds": 3}}),
+                                ("document", {"values": {"text": "hello", "document_title": "Slides"}, "document": str(document)})):
+                with mock.patch.object(backlog.drafts, "load", lambda draft_id: draft):
+                    row = {"id": "topic", "title": "made up", "status": "later", "category": "project", **backlog.kept_draft("topic", "d")}
+                item = post_kinds.later_items([row])[0]
+                self.assertEqual((Path(item[name]).read_bytes(), item["image"]), (Path(draft.get("document") or draft["image"]).read_bytes(), ""))
+            self.assertEqual(item["document_title"], "Slides")
+
 if __name__ == "__main__":
     unittest.main()
