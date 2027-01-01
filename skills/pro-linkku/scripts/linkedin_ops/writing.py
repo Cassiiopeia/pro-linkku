@@ -53,7 +53,7 @@ def check(text: str, banned: list[str] | None = None, said: str = "") -> list[di
         flags.append(("many_emoji", "more than six"))
     if len(re.findall(r"#\w+", text)) > 10:
         flags.append(("many_hashtags", "keep ten or fewer"))
-    flags += [("command_with_link", post_links.COMMAND_NOTE.format(line=line)) for line in post_links.commands_with_links(text)]
+    flags += post_links.notes(text)
     if len(text) > 2600:
         flags.append(("long", f"{len(text)} characters"))
     first = lines[0] if lines else ""

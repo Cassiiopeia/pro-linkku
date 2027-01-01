@@ -3,7 +3,7 @@
 | Task | Commands |
 |---|---|
 | What can be done | `actions`, `show <page action>` (post, cert-add ...; not for `profile` or `brag`) |
-| Publish or change | `prepare <action> --input -` (JSON on stdin) → show preview, one yes → `fill <draft>` (checks the form against it) → `submit <draft> --confirm <code>` |
+| Publish or change | `prepare <action> --input -` (JSON on stdin) → show preview, one yes → `publish <draft> --confirm <code>`: fills, checks the form against the preview and presses. The two halves alone: `fill <draft>`, `submit <draft> --confirm <code>` |
 | Read | `read honors` · `read certifications` · `read comments --url <post>` |
 | Look anything up (feed, profiles, companies, search, messages) | `view <target>`; see `viewing.md` |
 | Own account | `read posts` · `read post-stats [--url <post>]` (latest post without it) · `read viewers` · `read notifications [--limit 20]` |
@@ -32,7 +32,7 @@
 | Remember which banner they chose, see or remove what is remembered | `banner pick --name B` / `banner taste` / `banner taste --forget` |
 | Make Featured tiles (1200x627) from their own screens | `banner tiles --input - --out folder` (`{"color":"#rrggbb","tiles":[{"screens":[1 or 2 files],"title"?:at most 4 words}]}`; one tall screen, height 1.7 x width or more, with a title: title left in up to 2 lines, screen right); look at each screen for names, mail addresses, chats or other people's data, say what you see and ask before going on (nothing is blurred or changed); show `sheet` (each tile also at card size); each `tile-N.png` is the `picture` of its card in `featured preview` |
 | Score the profile against its own level | `profile check --input - [--level beginner\|junior\|senior] [--lang ko\|en]` (JSON snapshot in; level, score of 100, gaps in plain words, questions out) |
-| Check a draft or a comment before showing it (a text of 300 characters or more gets the rules for a post; `command_with_link` names a command LinkedIn will break) | `check --input - [--said "their own words"]` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
+| Check a draft or a comment before showing it (a text of 300 characters or more gets the rules for a post; `command_with_link` names a command LinkedIn will break, `markdown` marks it shows as they are, `name_breaks_signed_out` a name such as "llama.cpp의") | `check --input - [--said "their own words"]` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
 | Lessons from the user's edits | `memory recall` · `memory learn` · `memory forget --id` · `memory tidy` (see Writing memory) |
 
 ## A post with several pictures

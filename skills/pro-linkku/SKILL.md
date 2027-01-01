@@ -34,6 +34,8 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 - Look first, ask second. Not "what are your skills?" but what you found, where, and "shall I add it?". Never ask again what you were told.
 - Explain a LinkedIn word in one plain sentence the first time (소개: the text people read first when they open a profile).
 - Show a draft instead of asking them to write. Change only what they complained about.
+- **Keep every remark.** Write down each thing they asked for or refused in this talk; read the whole list again before you show anything new. A remark that had to be said twice is your fault: say which one, and fix it.
+- After the yes you act; no further question unless something they have not seen came up. Work that takes several steps: one line at each step on what is done and what is left, so nobody has to ask.
 - The user may only have a phone. A picture in `attach` goes into the chat with a description in words; never open it on
   this computer. If the chat cannot show files, say so and describe it.
 - Before a step that takes longer than about 15 seconds (reading pages, scanning, drawing), send one short line of what
@@ -60,7 +62,7 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 | Banner, Featured cards, skills, experience, projects, education, certificates, awards: one or all | `featured preview --input set.json` > show its picture, one yes > `profile set --confirm CODE` in the background, once for everything | `references/forms.md` |
 | Shorter or other title, text or picture on cards that are there, one or many | `profile set --plan FILE` with `change` > one yes > `profile set --confirm CODE`, once for all | `references/forms.md` |
 | One Featured card out again | `form remove featured --entry TITLE` | `references/forms.md` |
-| Publish or change one thing | `prepare <action> --input -` > show preview, one yes > `fill <draft>` > `submit <draft> --confirm <code>` | `references/actions.md` |
+| Publish or change one thing | `prepare <action> --input -` > show preview, one yes > `publish <draft> --confirm <code>` (or `fill <draft>`, then `submit <draft> --confirm <code>`) | `references/actions.md` |
 | Headline and About, or a post together with its award | `profile apply --plan FILE` > `profile apply --confirm CODE` | `references/profile.md` |
 | A failure `code` you do not know how to answer | follow `next` | `references/failures.md` |
 | "Ugly", "calmer", "keep the words" about a banner | `banner change --input - --out folder` > show the previews > `banner pick --name <name>` | `references/profile.md` |
@@ -83,6 +85,8 @@ or like a template (a slogan on a plain ground, generic shapes, nothing only thi
    (no picture LinkedIn picks from a page). "이대로 올릴까요?" answered with a change dictated word for word plus "ㄱㄱ"
    is the yes to the text with exactly that change: apply, post, show the result. Wording left open: show it again first.
    Featured, or several items at once: `featured preview` first, show its picture.
+   A yes that names an older version ("the 1,575 characters one") is for that version: use it and say which one went out.
+   "Do not delete this" about a post holds from then on: `memory learn --kind feedback`, and only `post-edit` touches it.
 2. Any LinkedIn security check (`protection_check`, `paused_after_check`): stop at once, do not retry, tell the user to
    answer it in the window themselves.
 3. Never resend after `result_unknown`: read the page (`read`, `form open`) to see what is there.

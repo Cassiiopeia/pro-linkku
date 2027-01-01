@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 
+import argparse
 import json
 import os
 import re
@@ -10,7 +11,7 @@ import time
 from pathlib import Path
 
 from linkedin_ops.input_text import read_input
-from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, photo_sheet, post_check, post_edit, proof, realtest, recipes, schedule_time, settings_table, signin_choice, store, view_commands
+from linkedin_ops import browser, chrome, creds, drafts, feed_preview, history, install, limits, load_guard, paths, photo_sheet, post_check, post_edit, proof, realtest, recipes, schedule_time, settings_table, signin_choice, store, view_commands
 
 PROBE_RUN_TIMEOUT_SECONDS = 300  # 화면 점검 한 번의 상한
 
@@ -98,6 +99,7 @@ def doctor_command(args) -> dict:
         checks["playwright"] = True
     except chrome.BrowserError as error:
         return {"ok": False, "code": error.code, "error": str(error), "next": error.next_step, "checks": checks}
+    checks["other_copies"] = install.other_copies()
     missing_modules = install.missing_modules()
     if missing_modules:  # 예전에 설치한 환경
         return {"ok": False, "code": "setup_needed", "error": f"not installed: {', '.join(missing_modules)}", "next": "setup", "checks": checks}
@@ -234,7 +236,7 @@ def prepare_for_approval(args) -> dict:
     prepared = prepare_command(args)
     if "draft" not in prepared:
         return prepared
-    answer = {**prepared, "tell_user": WINDOW_NOTICE, **session_before_approval()}
+    answer = {**prepared, "tell_user": WINDOW_NOTICE, **feed_preview.draw(drafts.load(prepared["draft"])), **session_before_approval()}
     if answer.get("session") == "signed_in" and not store.settings()["expected_account"]:
         answer["account"] = "not_saved"
         answer["next"] = (f"before asking for the yes: fill {prepared['draft']} (nothing is sent); it answers account_not_saved with the "
@@ -508,6 +510,24 @@ def submit_command(args) -> dict:
             **{key: result[key] for key in ("picture", "post_url", "post_check") if key in result},
             **({"link_card_note": "the link card on the published post was not read: do not say it is there"} if draft.get("link_card") else {}),
             **({"document_note": "the document on the published post was not read back: do not say it is there"} if draft.get("document") else {}), "page_loads": result.get("page_loads", 0)}
+
+
+def publish_command(args) -> dict:
+    """fill and submit after one yes; stops before the press when the form holds anything the person has not seen"""
+    draft = drafts.load(args.draft)
+    if args.confirm != drafts.confirm_code(draft):
+        return {"ok": False, "code": "confirm_mismatch", "error": "the code does not match the content the user saw; nothing was entered",
+                "next": "show the preview again and use its confirm_code"}
+    filled = fill_command(argparse.Namespace(draft=args.draft, pick=None, images=None))
+    if not filled.get("ok"):
+        return {**filled, "pressed": False}
+    has_news = (not filled.get("is_same_as_prepared") or filled["confirm_code"] != args.confirm
+                or filled.get("link_card_text") or filled.get("link_card") in LINK_CARD_NOTES)
+    if has_news:
+        return {**filled, "ok": False, "code": "show_again", "pressed": False,
+                "error": "the form is filled, and it holds something the person has not seen; nothing was pressed"}
+    sent = submit_command(args)
+    return {**sent, "page_loads": filled.get("page_loads", 0) + sent.get("page_loads", 0)}
 
 
 def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:
