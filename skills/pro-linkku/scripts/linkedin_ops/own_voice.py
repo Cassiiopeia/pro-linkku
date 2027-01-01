@@ -27,6 +27,16 @@ MARKS = {"!": r"!", ":)": r":\)|:D", "ㅎㅎ, ㅋㅋ": r"ㅎㅎ|ㅋㅋ", "..": r
          "brackets": r"\([^)\n]*[가-힣][^)\n]*\)"}
 
 
+def _readable_names(text: str) -> str:
+    """The public page shows "llama.cpp의" as "llama.xn--cpp-yh0o": back to the letters that were written"""
+    def decoded(match: re.Match) -> str:
+        try:
+            return match.group(1).encode("ascii").decode("punycode")
+        except (UnicodeError, ValueError):
+            return match.group(0)
+    return re.sub(r"\bxn--([a-z0-9-]+)", decoded, text)
+
+
 def full_text(activity: str) -> str | None:
     """공개 글 번호 > 줄바꿈을 살린 전문 (공개가 아니면 None)"""
     request = urllib.request.Request(PUBLIC_POST_URL.format(activity=activity), headers={"User-Agent": "Mozilla/5.0"})
@@ -38,7 +48,7 @@ def full_text(activity: str) -> str | None:
     found = POST_TEXT_PATTERN.search(page)
     if not found:
         return None
-    return html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", "\n", found.group(1)))).strip()
+    return _readable_names(html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", "\n", found.group(1)))).strip())
 
 
 def _prose(text: str) -> str:
