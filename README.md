@@ -200,6 +200,6 @@ MIT
 ---
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## Latest version : v0.21.7 (2027-01-01)
+## Latest version : v0.21.8 (2027-01-01)
 
 [View the full version history](CHANGELOG.md)
