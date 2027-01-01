@@ -145,7 +145,6 @@ def open_post_menu(page, step: dict, values: dict) -> None:
     page.wait_for_timeout(MENU_SETTLE_MILLISECONDS)
 
 
-LINK_IN_TEXT = re.compile(r"https?://\S+")
 MENTION_SELECTOR = "[contenteditable='false'], [data-type='mention'], a[href*='/in/'], a[href*='/company/']"
 
 
@@ -155,13 +154,13 @@ def post_page_url(plan: dict, activity: str) -> str:
 
 def bare_words(text: str) -> str:
     """공백과 링크 주소를 뺀 글자 (LinkedIn 은 링크를 짧은 주소로 보여 줌)"""
-    return re.sub(r"\s+", "", LINK_IN_TEXT.sub("", text))
+    return re.sub(r"\s+", "", LINK.sub("", text))
 
 
 def holds_words(shown: str, text: str) -> bool:
     """링크 앞뒤로 나눈 글이 모두 보이는지 (화면의 링크 표시는 원래 글과 다름)"""
     squeezed = re.sub(r"\s+", "", shown)
-    return all(re.sub(r"\s+", "", part) in squeezed for part in LINK_IN_TEXT.split(text))
+    return all(re.sub(r"\s+", "", part) in squeezed for part in LINK.split(text))
 
 
 def is_same_words(shown: str, wanted: str) -> bool:

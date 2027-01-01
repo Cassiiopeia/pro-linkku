@@ -13,7 +13,7 @@ from linkedin_ops.confirm_code import code_of
 from linkedin_ops.settings_table import KEEP_AUDIENCE
 
 KEEP_DAYS = 30
-FEED_TILES = 5  # 2027-01-02 에 본 것: 그림 7장이 작은 칸과 "+3" 으로 보임
+FEED_TILES = 5  # 피드는 그림을 이만큼만 칸으로 보여 주고 나머지는 마지막 칸의 "+N"
 LINK_IN_POST = re.compile(r"https?://\S+|\b[\w-]+\.[a-z]{2,}\b", re.IGNORECASE)
 
 
@@ -253,7 +253,7 @@ def preview(draft: dict) -> str:
         lines += [f"note: {post_links.COMMAND_NOTE.format(line=line)}" for line in post_links.commands_with_links(draft["values"].get("text", ""))]
     if (count := len(draft.get("images") or [])) > 1:
         hidden = f", the last ones behind a \"+N\" ({count} pictures)" if count > FEED_TILES else ""
-        lines.append(f"note: the feed shows several pictures as small tiles, the first one largest or first{hidden}; "
+        lines.append(f"note: the feed shows several pictures as small tiles in this order{hidden}; "
                      "small words on them are read only after a tap")
     many = len(draft.get("picture_notes") or []) > 1
     for number, notes in enumerate(draft.get("picture_notes") or [], 1):
