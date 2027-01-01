@@ -1,7 +1,22 @@
 # Changelog
 
-**Current version:** 0.21.8  
-**Last updated:** 2027-01-01T20:03:13Z  
+**Current version:** 0.21.9  
+**Last updated:** 2027-01-01T20:13:21Z  
+
+---
+
+## [0.21.9] - 2027-01-01
+
+**PR:** #476  
+
+**Bug fixes**
+- A draft put aside for later keeps its video or document, with the document title.
+- `doctor --site` says when the window is signed in to another account instead of reporting that LinkedIn changed, and names every form it did not check.
+- A published comment no longer comes back with the address of another post.
+- Pictures that are still loading no longer make the order check say the order differs.
+
+**Improvements**
+- Rules that fitted only one person's post are gone from the instructions, and `doctor` no longer lists other installed copies.
 
 ---
 
