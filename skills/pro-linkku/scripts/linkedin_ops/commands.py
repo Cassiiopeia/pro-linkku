@@ -99,7 +99,6 @@ def doctor_command(args) -> dict:
         checks["playwright"] = True
     except chrome.BrowserError as error:
         return {"ok": False, "code": error.code, "error": str(error), "next": error.next_step, "checks": checks}
-    checks["other_copies"] = install.other_copies()
     missing_modules = install.missing_modules()
     if missing_modules:  # 예전에 설치한 환경
         return {"ok": False, "code": "setup_needed", "error": f"not installed: {', '.join(missing_modules)}", "next": "setup", "checks": checks}
