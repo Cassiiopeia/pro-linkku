@@ -8,11 +8,12 @@ import shutil
 import time
 from pathlib import Path
 
-from linkedin_ops import paths, picture_file, post_edit, recipes, schedule_time, store, video_file
+from linkedin_ops import paths, picture_file, post_edit, post_links, recipes, schedule_time, store, video_file
 from linkedin_ops.confirm_code import code_of
 from linkedin_ops.settings_table import KEEP_AUDIENCE
 
 KEEP_DAYS = 30
+FEED_TILES = 5  # 2027-01-02 에 본 것: 그림 7장이 작은 칸과 "+3" 으로 보임
 LINK_IN_POST = re.compile(r"https?://\S+|\b[\w-]+\.[a-z]{2,}\b", re.IGNORECASE)
 
 
@@ -248,6 +249,12 @@ def preview(draft: dict) -> str:
     elif draft.get("image"):
         size = Path(draft["image"]).stat().st_size
         lines.append(f"image: {draft['image_name']} ({size // 1024} KB)")
+    if draft["action"] in ("post", "post-edit"):
+        lines += [f"note: {post_links.COMMAND_NOTE.format(line=line)}" for line in post_links.commands_with_links(draft["values"].get("text", ""))]
+    if (count := len(draft.get("images") or [])) > 1:
+        hidden = f", the last ones behind a \"+N\" ({count} pictures)" if count > FEED_TILES else ""
+        lines.append(f"note: the feed shows several pictures as small tiles, the first one largest or first{hidden}; "
+                     "small words on them are read only after a tap")
     many = len(draft.get("picture_notes") or []) > 1
     for number, notes in enumerate(draft.get("picture_notes") or [], 1):
         lines += [f"note{f' (picture {number})' if many else ''}: {note}" for note in notes]

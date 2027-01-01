@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import re
 
-URL_PATTERN = re.compile(r"https?://\S+")
+from linkedin_ops.post_links import LINK, commands_with_links
+
+MAX_LINES_NAMED = 5
 RATIO_TOLERANCE = 0.02
 
 
@@ -20,12 +22,26 @@ def _squeeze(text: str) -> str:
 def _is_text_there(wanted: str, shown: str) -> bool:
     """Every part between links, in order (LinkedIn rewrites the links themselves)"""
     shown, start = _squeeze(shown).replace("hashtag#", "#"), 0  # (글 화면은 해시태그 앞에 "hashtag" 를 읽어 줌)
-    for part in filter(None, (_squeeze(part) for part in URL_PATTERN.split(wanted))):
+    for part in filter(None, (_squeeze(part) for part in LINK.split(wanted))):
         found = shown.find(part, start)
         if found < 0:
             return False
         start = found + len(part)
     return True
+
+
+def _text_result(wanted: str, shown: str) -> dict:
+    """same or differs; the approved lines the page does not show; commands whose address was rewritten"""
+    plain = _squeeze(shown)
+    rewritten = [line for line in commands_with_links(wanted) if _squeeze(line) not in plain]
+    answer = {"text": "same" if _is_text_there(wanted, shown) else "differs"}
+    if answer["text"] == "differs":
+        missing = [line.strip() for line in wanted.splitlines() if line.strip() and not _is_text_there(line, shown)]
+        # 줄마다는 다 있으면 순서가 다른 것
+        answer["lines_not_shown"] = missing[:MAX_LINES_NAMED] or ["every line is there, in another order"]
+    if rewritten:
+        answer["commands_changed"] = rewritten[:MAX_LINES_NAMED]
+    return answer
 
 
 def _order(files: list, sizes: list) -> str:
@@ -51,11 +67,11 @@ def _order(files: list, sizes: list) -> str:
 
 def compare(draft: dict, seen: dict) -> dict:
     if draft.get("video"):
-        return {"text": "same" if _is_text_there(draft["values"].get("text", ""), seen["text"]) else "differs",
+        return {**_text_result(draft["values"].get("text", ""), seen["text"]),
                 "video": "seen" if seen.get("videos") else "not_seen",
                 "audience": _audience(draft)}
     files = draft.get("images") or ([draft["image"]] if draft.get("image") else [])
-    return {"text": "same" if _is_text_there(draft["values"].get("text", ""), seen["text"]) else "differs",
+    return {**_text_result(draft["values"].get("text", ""), seen["text"]),
             "pictures": {"wanted": len(files), "shown": seen["pictures"]},
             "order": _order(files, seen["sizes"]) if files else "no_pictures",
             "audience": _audience(draft)}

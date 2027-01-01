@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 from linkedin_ops import chrome, load_guard, recipes, security_check, signin, store
 from linkedin_ops.chrome import BrowserError  # noqa: F401 — the error other modules catch
 from linkedin_ops.timings import PAGE_DEFAULT_TIMEOUT_MILLISECONDS
 
+SIGNED_IN_SECONDS = 600
 ENGINE_RUN_TIMEOUT_SECONDS = 120  # 화면 스크립트 한 번의 기본 상한
 ENGINE_PATHS = [Path(__file__).with_name(name) for name in (
     "timings.py", "screen_words.py", "page_engine.py", "page_document.py", "page_post_extras.py", "page_find.py", "page_comments.py", "page_confirm.py", "page_reads.py", "page_owned.py", "page_account.py", "page_realtest.py",
@@ -56,6 +58,23 @@ def _member_check_path():
     return store.work_folder() / "member-check.json"
 
 
+def _signed_in_path():
+    return store.work_folder() / "signed-in.json"
+
+
+def was_signed_in_lately() -> bool:
+    """A page of this same window was read as signed in a few minutes ago"""
+    seen = store.read_json(_signed_in_path(), {})
+    return seen.get("window") == chrome.endpoint() and 0 <= time.time() - seen.get("at", 0) < SIGNED_IN_SECONDS
+
+
+def _note_session(plan: dict, result: dict) -> None:
+    if result.get("code") in ("not_logged_in", "protection_check") or result.get("is_security_check") or result.get("is_logged_in") is False:
+        store.write_json(_signed_in_path(), {})
+    elif result.get("ok") and (plan["mode"] in (*WRITE_MODES, "read") or result.get("is_logged_in")):
+        store.write_json(_signed_in_path(), {"at": time.time(), "window": chrome.endpoint()})
+
+
 def run_engine(plan: dict, timeout: int = ENGINE_RUN_TIMEOUT_SECONDS) -> dict:
     """The window opens by itself; an expired session signs in again when a stored method allows it.
     Every run counts its page loads (result.page_loads); a pause after a check or the daily ceiling stops it first"""
@@ -91,6 +110,7 @@ def run_engine(plan: dict, timeout: int = ENGINE_RUN_TIMEOUT_SECONDS) -> dict:
             load_guard.record_loads(counter["loads"])
             if plan.get("member_check"):
                 store.write_json(_member_check_path(), plan["member_check"])
+    _note_session(plan, result)
     if result.get("code") == "protection_check" or result.get("is_security_check"):  # (성공·실패 공통) one day off the site, nothing retried
         if result.get("is_security_check"):
             load_guard.notice_parked_check()

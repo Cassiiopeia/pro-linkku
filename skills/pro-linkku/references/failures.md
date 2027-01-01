@@ -29,7 +29,8 @@
 | `image_not_shown` | LinkedIn did not take the picture; `LinkedIn says` is its own message: tell the user, try another file once |
 | `needs_yes` on `config` | The setting protects the account: ask `ask_user`, then the same command with `--said "THEIR WORDS"` |
 | `page_changed` · `values_differ` | Fill the draft again |
-| `too_soon` | Wait `wait_seconds`; do not change the setting |
+| `too_soon` | `submit` waits out a gap of up to 80 seconds itself. Longer: wait `wait_seconds` in the background, then the same command; do not change the setting |
+| `published_differs` | The post is out. `post_check.lines_not_shown` names the lines: show them, offer `post-edit`. `commands_changed` on a good answer: LinkedIn shortened the address in that command |
 | `daily_limit_reached` | This tool's own limit, not LinkedIn's. Ask `ask_user`. After their yes `limit allow --said "THEIR WORDS"` opens one more change (`--count` up to 5 when they named more) for an hour, then run the command again. Never without their yes, never by raising the setting |
 | `protection_check` · `paused_after_check` | LinkedIn showed a security check: stop, attach `browser shot`, the user answers it in the LinkedIn app or at the computer (never you); the tool stays off the site for a day, then `profile apply --resume` goes on |
 | `page_load_ceiling` | The `daily_page_loads` limit (150 unless changed): this tool's own limit. Ask `ask_user`; after their yes `limit allow --pages N --said "THEIR WORDS"` (one hour, at most 50), else resume tomorrow. `history` shows `page_loads_left` |

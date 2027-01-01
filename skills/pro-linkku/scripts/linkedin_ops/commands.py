@@ -214,6 +214,8 @@ def session_before_approval() -> dict:
     """Checked before the user is asked for a yes; a closed window or a capped test run is not opened or loaded"""
     if load_guard.cleared_run() is not None or not chrome.endpoint():
         return {"session": "unknown", "next": "run `status` before showing the preview"}
+    if browser.was_signed_in_lately():  # 방금 확인한 로그인: 새 탭을 또 열지 않음 (fill 이 계정을 다시 확인)
+        return {"session": "signed_in"}
     checked = status_command(None)
     if checked.get("session") == "signed_in":
         return {"session": "signed_in"}
@@ -223,10 +225,21 @@ def session_before_approval() -> dict:
             "note": "do not ask for a yes yet: " + str(checked.get("summary"))}
 
 
+WINDOW_NOTICE = ("before `fill` and `submit`: say that the LinkedIn window on the computer now works by itself for about a minute "
+                 "and should not be touched; say when it is free again")
+
+
 def prepare_for_approval(args) -> dict:
     """The `prepare` command: draft, then prove the session before the user is asked for a yes"""
     prepared = prepare_command(args)
-    return {**prepared, **session_before_approval()} if "draft" in prepared else prepared
+    if "draft" not in prepared:
+        return prepared
+    answer = {**prepared, "tell_user": WINDOW_NOTICE, **session_before_approval()}
+    if answer.get("session") == "signed_in" and not store.settings()["expected_account"]:
+        answer["account"] = "not_saved"
+        answer["next"] = (f"before asking for the yes: fill {prepared['draft']} (nothing is sent); it answers account_not_saved with the "
+                          "signed-in member. Ask about the account and the preview in one message")
+    return answer
 
 
 def close_command(args) -> dict:
@@ -352,6 +365,10 @@ def fill_command(args) -> dict:
         return {"ok": False, "code": "draft_used", "error": f"the draft is {draft['status']}", "next": "prepare again"}
     with store.single_action_lock():
         result = browser.run_engine(_engine_plan(draft, "fill"))
+        if is_composer_late(draft, result):
+            first = result
+            result = browser.run_engine(_engine_plan(draft, "fill"))
+            result.update(tried_again_at=first["step"], page_loads=first.get("page_loads", 0) + result.get("page_loads", 0))
     history.log_run({"action": draft["action"], "stage": "fill", "draft": draft["id"], "ok": result.get("ok"),
                      "code": result.get("code"), "step": result.get("step"), "matched": result.get("matched"),
                      "step_seconds": result.pop("step_seconds", None)})
@@ -387,6 +404,16 @@ def fill_command(args) -> dict:
             "next": after_yes}
 
 
+SUBMIT_WAIT_CAP_SECONDS = 80  # 에이전트 명령의 흔한 제한 시간(2분) 안에 누르고 되읽기까지
+# 글쓰기 창이 늦게 열리면 못 찾는 첫 단계들: 아직 아무 글도 넣기 전
+COMPOSER_STEPS = ("open", "clean", "visibility", "comments")
+
+
+def is_composer_late(draft: dict, result: dict) -> bool:
+    return (draft["action"] == "post" and result.get("code") in ("selector_drift", "not_found")
+            and result.get("step") in COMPOSER_STEPS)
+
+
 def submit_command(args) -> dict:
     draft = drafts.load(args.draft)
     refusal = realtest.refusal_for(draft)
@@ -402,6 +429,8 @@ def submit_command(args) -> dict:
     if args.confirm != drafts.confirm_code(draft):
         return {"ok": False, "code": "confirm_mismatch", "error": "the code does not match the content the user saw",
                 "next": "show the preview again and use its confirm_code"}
+    if not realtest.is_cleanup(draft):  # 잠금 밖에서 기다리고, 잠근 뒤 다시 확인
+        history.wait_out_gap(store.settings(), recipes.is_local_site(), SUBMIT_WAIT_CAP_SECONDS)
     with store.single_action_lock():
         refusal = None if realtest.is_cleanup(draft) else history.pacing_refusal(store.settings(), recipes.is_local_site())
         if refusal:
@@ -469,7 +498,7 @@ def submit_command(args) -> dict:
     if unknown:
         return unknown
     if (result.get("post_check") or {}).get("text") == "differs":  # 올라갔지만 승인한 글과 다름: 됐다고 하지 않음
-        return {"ok": False, "code": "published_differs", "error": "it was published, but the text read back is not the approved one",
+        return {"ok": False, "code": "published_differs", "error": "it was published, but the text read back is not the approved one: see post_check.lines_not_shown",
                 "screenshot": result.get("screenshot"), "draft": draft["id"], "page_loads": result.get("page_loads", 0),
                 **{key: result[key] for key in ("post_url", "post_check") if key in result},
                 "next": "do not publish again; tell the user to look at the post; post-edit changes it after a new yes"}
